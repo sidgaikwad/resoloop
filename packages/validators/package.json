@@ -1,0 +1,11 @@
+{
+  "name": "@resoloop/validators",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./draft": "./src/draft.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
