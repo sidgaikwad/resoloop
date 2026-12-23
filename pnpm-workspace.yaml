@@ -2,6 +2,12 @@ packages:
   - "apps/*"
   - "packages/*"
 
+catalog:
+  "@types/node": ^24
+  "@typescript/native": npm:typescript@^7.1.2
+  typescript: npm:@typescript/typescript6@^6.0.0
+  vitest: ^5.1.2
+
 allowBuilds:
   sharp: false
   unrs-resolver: false

@@ -12,10 +12,10 @@
     "check": "turbo run lint typecheck test && turbo run build"
   },
   "devDependencies": {
-    "@typescript/native": "npm:typescript@^7.1.2",
+    "@typescript/native": "catalog:",
     "turbo": "^2.11.17",
-    "typescript": "npm:@typescript/typescript6@^6.0.0",
-    "vitest": "^5.1.2"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "devEngines": {
     "packageManager": {

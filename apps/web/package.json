@@ -15,14 +15,15 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@resoloop/typescript-config": "workspace:*",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^24",
+    "@types/node": "catalog:",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@typescript/native": "npm:typescript@^7.1.2",
+    "@typescript/native": "catalog:",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "npm:@typescript/typescript6@^6.0.0"
+    "typescript": "catalog:"
   }
 }
