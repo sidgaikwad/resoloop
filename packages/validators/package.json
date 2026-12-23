@@ -5,6 +5,12 @@
   "exports": {
     "./draft": "./src/draft.ts"
   },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  },
   "dependencies": {
     "zod": "^4.6.7"
   }
