@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./clock": "./src/clock.ts",
     "./errors": "./src/errors.ts",
     "./result": "./src/result.ts"
   },
