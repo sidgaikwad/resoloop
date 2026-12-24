@@ -3,7 +3,7 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"] },
     "typecheck": { "dependsOn": ["^build"] },
-    "lint": {},
+    "lint": { "dependsOn": ["^build"] },
     "test": { "dependsOn": ["^build"] },
     "dev": { "cache": false, "persistent": true, "passThroughEnv": ["API_PORT"] }
   }
