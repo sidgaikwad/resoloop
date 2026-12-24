@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { buildApp } from "../app.ts";
 
 test("describes the health route, with the shape of its answer", async () => {
-  const app = buildApp({ logger: false });
+  const app = await buildApp({ logger: false });
 
   const response = await app.inject("/docs/openapi.json");
 
@@ -27,7 +27,7 @@ test("describes the health route, with the shape of its answer", async () => {
 });
 
 test("shows the documentation as a page", async () => {
-  const app = buildApp({ logger: false });
+  const app = await buildApp({ logger: false });
 
   const response = await app.inject("/docs/");
 
