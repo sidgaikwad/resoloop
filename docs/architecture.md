@@ -32,17 +32,17 @@ nothing uses them yet.
 
 ## The parts
 
-| Folder                       | What it does                                               | May use                     |
-| ---------------------------- | ---------------------------------------------------------- | --------------------------- |
-| `apps/web`                   | The website people see                                     | `core`, `validators`        |
-| `apps/api`                   | The server behind the website                              | `core`, `validators`, `env` |
-| `packages/core`              | Small basics: results, errors, ids and the clock           | nothing                     |
-| `packages/validators`        | The shapes of data going in and out                        | `core`                      |
-| `packages/env`               | Reads the settings once, and stops the app if one is wrong | nothing                     |
-| `packages/db`                | The tables, the changes to them, and the connection        | `core`, `env`               |
-| `packages/test-kit`          | A real, empty database for each test file                  | `core`, `env`, `db`         |
-| `packages/eslint-config`     | The code rules, including this last column                 |                             |
-| `packages/typescript-config` | The TypeScript settings                                    |                             |
+| Folder                       | What it does                                               | May use                           |
+| ---------------------------- | ---------------------------------------------------------- | --------------------------------- |
+| `apps/web`                   | The website people see                                     | `core`, `validators`              |
+| `apps/api`                   | The server behind the website                              | `core`, `validators`, `env`, `db` |
+| `packages/core`              | Small basics: results, errors, ids and the clock           | nothing                           |
+| `packages/validators`        | The shapes of data going in and out                        | `core`                            |
+| `packages/env`               | Reads the settings once, and stops the app if one is wrong | nothing                           |
+| `packages/db`                | The tables, the changes to them, and the connection        | `core`, `env`                     |
+| `packages/test-kit`          | A real, empty database for each test file                  | `core`, `env`, `db`               |
+| `packages/eslint-config`     | The code rules, including this last column                 |                                   |
+| `packages/typescript-config` | The TypeScript settings                                    |                                   |
 
 ## Three ideas behind it
 
