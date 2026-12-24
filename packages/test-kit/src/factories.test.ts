@@ -22,7 +22,9 @@ test("use the values the test chose", async () => {
 });
 
 test("the database refuses a workspace with an empty name", async () => {
-  await expect(makeWorkspace(testDatabase.db, { name: "  " })).rejects.toMatchObject({
+  await expect(
+    makeWorkspace(testDatabase.db, { name: "  " }),
+  ).rejects.toMatchObject({
     cause: { constraint: "workspaces_name_not_empty" },
   });
 });

@@ -14,6 +14,8 @@ test("tries again after being told to slow down", () => {
 test.each(["NOT_FOUND", "KEY_EXPIRED", "VIDEO_REJECTED"] as const)(
   "does not try again after %s",
   (code) => {
-    expect(canRetry({ code, message: "Someone has to act first." })).toBe(false);
+    expect(canRetry({ code, message: "Someone has to act first." })).toBe(
+      false,
+    );
   },
 );

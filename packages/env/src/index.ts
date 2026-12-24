@@ -50,5 +50,7 @@ export function readSettings(
   const problems = result.error.issues.map(
     (issue) => `  ${issue.path.join(".")}: ${issue.message}`,
   );
-  throw new Error(`These settings need fixing (see .env.example):\n${problems.join("\n")}`);
+  throw new Error(
+    `These settings need fixing (see .env.example):\n${problems.join("\n")}`,
+  );
 }

@@ -45,7 +45,9 @@ test("gives a reason when the API is off", async () => {
 });
 
 test("gives a reason when something in between sends a web page", async () => {
-  fetchFromApi.mockResolvedValue(new Response("<h1>Bad gateway</h1>", { status: 502 }));
+  fetchFromApi.mockResolvedValue(
+    new Response("<h1>Bad gateway</h1>", { status: 502 }),
+  );
 
   expect(await askApi("/health", healthSchema)).toMatchObject(noAnswer);
 });

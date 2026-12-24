@@ -19,7 +19,10 @@ export function addErrorFormat(app: FastifyInstance) {
       // The details go to our log. The caller never sees them.
       request.log.error(error);
       reply.code(status).send({
-        error: { code: "INTERNAL", message: "Something went wrong on our side." },
+        error: {
+          code: "INTERNAL",
+          message: "Something went wrong on our side.",
+        },
       } satisfies Failure);
       return;
     }

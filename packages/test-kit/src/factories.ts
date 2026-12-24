@@ -13,6 +13,7 @@ export async function makeWorkspace(
     .values({ name: "Test workspace", ...values })
     .returning();
 
-  if (!workspace) throw new Error("The database did not return the new workspace.");
+  if (!workspace)
+    throw new Error("The database did not return the new workspace.");
   return workspace;
 }

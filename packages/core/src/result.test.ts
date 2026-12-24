@@ -4,7 +4,9 @@ import { fail, ok, type Result } from "./result.ts";
 // A small example of something that can fail.
 function readLikes(text: string): Result<number, string> {
   const likes = Number(text);
-  return Number.isInteger(likes) ? ok(likes) : fail(`"${text}" is not a whole number`);
+  return Number.isInteger(likes)
+    ? ok(likes)
+    : fail(`"${text}" is not a whole number`);
 }
 
 test("gives the value when it worked", () => {

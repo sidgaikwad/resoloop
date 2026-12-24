@@ -3,7 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Resoloop",
-  description: "See which message your market responds to, and what to post next.",
+  description:
+    "See which message your market responds to, and what to post next.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
