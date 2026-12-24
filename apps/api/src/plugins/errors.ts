@@ -1,3 +1,4 @@
+import type { Failure } from "@resoloop/validators/api";
 import type { FastifyError, FastifyInstance } from "fastify";
 
 // Every failure leaves the API in the same shape: { error: { code, message } }.
@@ -8,7 +9,7 @@ export function addErrorFormat(app: FastifyInstance) {
         code: "NOT_FOUND",
         message: `Nothing here: ${request.method} ${request.url}`,
       },
-    });
+    } satisfies Failure);
   });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
@@ -19,12 +20,12 @@ export function addErrorFormat(app: FastifyInstance) {
       request.log.error(error);
       reply.code(status).send({
         error: { code: "INTERNAL", message: "Something went wrong on our side." },
-      });
+      } satisfies Failure);
       return;
     }
 
     reply.code(status).send({
       error: { code: error.code ?? "BAD_REQUEST", message: error.message },
-    });
+    } satisfies Failure);
   });
 }
