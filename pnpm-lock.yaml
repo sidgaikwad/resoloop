@@ -301,6 +301,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@resoloop/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@typescript/native':
+        specifier: 'catalog:'
+        version: typescript@7.1.2
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0))

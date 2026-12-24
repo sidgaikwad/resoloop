@@ -1,0 +1,8 @@
+{
+  "extends": "@resoloop/typescript-config/node.json",
+  "compilerOptions": {
+    // The website uses this package too, so nothing here may need Node.
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

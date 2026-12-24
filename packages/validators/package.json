@@ -6,9 +6,13 @@
     "./draft": "./src/draft.ts"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@resoloop/typescript-config": "workspace:*",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "dependencies": {
