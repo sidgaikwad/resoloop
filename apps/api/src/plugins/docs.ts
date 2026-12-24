@@ -9,13 +9,14 @@ import {
 
 // The API describes itself. Each route says which Zod shapes it takes and gives back,
 // and the page at /docs is made from them, so the page can never be out of date.
-export function addDocs(app: FastifyInstance) {
+export async function addDocs(app: FastifyInstance) {
   // Fastify also uses those shapes to check what comes in and what goes out.
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
   // Collects every route into one description, in a standard format called OpenAPI.
-  app.register(swagger, {
+  // It only sees routes added after it has loaded, so we wait for it.
+  await app.register(swagger, {
     openapi: {
       openapi: "3.1.0",
       info: {
@@ -28,7 +29,7 @@ export function addDocs(app: FastifyInstance) {
   });
 
   // Turns that description into a page you can read and try.
-  app.register(scalar, {
+  await app.register(scalar, {
     routePrefix: "/docs",
     configuration: {
       pageTitle: "Resoloop API",
