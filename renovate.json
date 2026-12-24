@@ -1,0 +1,6 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate opens pull requests with new package versions. Small updates come together once a week, and big ones come on their own. It waits 2 days, like minimumReleaseAge in pnpm-workspace.yaml.",
+  "extends": ["config:recommended", "group:allNonMajor", "schedule:weekly"],
+  "minimumReleaseAge": "2 days"
+}
