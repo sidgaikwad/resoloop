@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./api": "./src/api.ts",
     "./draft": "./src/draft.ts"
   },
   "scripts": {

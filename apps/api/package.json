@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@resoloop/env": "workspace:*",
+    "@resoloop/validators": "workspace:*",
     "fastify": "^5.12.10"
   }
 }
