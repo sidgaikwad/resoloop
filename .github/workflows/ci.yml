@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history, so we can tell what a pull request changed.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -35,4 +38,13 @@ jobs:
           pnpm db:generate
           test -z "$(git status --porcelain packages/db/migrations)"
 
-      - run: pnpm check
+      # A pull request checks the folders it changed, and the folders that use them.
+      - if: github.event_name == 'pull_request'
+        run: pnpm check:changed
+        env:
+          # What to compare with. Without it, Turborepo cannot find main here and checks everything.
+          TURBO_SCM_BASE: origin/${{ github.base_ref }}
+
+      # main checks everything, so nothing can slip through.
+      - if: github.event_name == 'push'
+        run: pnpm check
