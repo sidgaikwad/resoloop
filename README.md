@@ -33,7 +33,7 @@ The steps are in the [Makefile](Makefile), if you want to see them or run them o
 | `make setup`       | The same, without running the website and the API                  |
 | `make stop`        | Stops the database, Redis and file storage. Your data stays        |
 | `pnpm dev`         | Runs the website and the API, and restarts them when you save      |
-| `pnpm check`       | Runs every check: layout, code rules, types, tests and build       |
+| `pnpm check`       | Runs every check: layout, unused code, rules, types, tests, build  |
 | `pnpm format`      | Lays out all the code the same way                                 |
 | `pnpm db:generate` | Writes the SQL after you change a table. Add `--name what_it_does` |
 | `pnpm db:migrate`  | Runs the SQL your database has not seen yet                        |
