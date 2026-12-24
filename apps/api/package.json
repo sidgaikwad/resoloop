@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@resoloop/eslint-config": "workspace:*",
+    "@resoloop/test-kit": "workspace:*",
     "@resoloop/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@fastify/swagger": "^9.10.0",
+    "@resoloop/db": "workspace:*",
     "@resoloop/env": "workspace:*",
     "@resoloop/validators": "workspace:*",
     "@scalar/fastify-api-reference": "^1.89.0",

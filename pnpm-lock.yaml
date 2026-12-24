@@ -227,6 +227,9 @@ importers:
       '@fastify/swagger':
         specifier: ^9.10.0
         version: 9.10.0
+      '@resoloop/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@resoloop/env':
         specifier: workspace:*
         version: link:../../packages/env
@@ -246,6 +249,9 @@ importers:
       '@resoloop/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@resoloop/test-kit':
+        specifier: workspace:*
+        version: link:../../packages/test-kit
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
