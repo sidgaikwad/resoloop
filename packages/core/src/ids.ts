@@ -1,0 +1,7 @@
+declare const kind: unique symbol;
+
+// Every id is text while the app runs. TypeScript also remembers what it is the id of,
+// so passing a post's id where a workspace's id belongs is an error before we run anything.
+export type Id<Kind extends string> = string & { readonly [kind]: Kind };
+
+export type WorkspaceId = Id<"workspace">;
