@@ -4,7 +4,7 @@ import { buildApp } from "./app.ts";
 // First, so a wrong setting stops us before anything else starts.
 const settings = readSettings();
 
-const app = buildApp();
+const app = await buildApp();
 
 // Ctrl+C sends SIGINT. A real server sends SIGTERM when it wants us to stop.
 // Either way, finish the requests we already have, then exit.
