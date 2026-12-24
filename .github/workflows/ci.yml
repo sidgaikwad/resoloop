@@ -1,5 +1,5 @@
-# Runs on every pull request and on main. It follows the same steps as the README,
-# so if those steps stop working, this fails.
+# Runs on every pull request and on main. It sets the project up with the Makefile,
+# the same way the README tells people to, so if that stops working, this fails.
 name: Checks
 
 on:
@@ -28,11 +28,7 @@ jobs:
           node-version-file: mise.toml
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
-      - run: cp .env.example .env
-      - run: pnpm infra:start
-      - run: pnpm db:migrate
-      - run: pnpm db:seed
+      - run: make setup
 
       - name: Every table change has its SQL file
         run: |
