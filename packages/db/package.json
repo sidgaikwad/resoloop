@@ -3,20 +3,28 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./client": "./src/client.ts",
+    "./migrate": "./src/migrate.ts",
     "./schema/workspaces": "./src/schema/workspaces.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
+    "migrate": "node src/migrate.ts",
+    "seed": "node src/seed.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@resoloop/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
     "@typescript/native": "catalog:",
     "drizzle-kit": "^0.31.11",
     "typescript": "catalog:"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.4"
+    "@resoloop/core": "workspace:*",
+    "@resoloop/env": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   }
 }
