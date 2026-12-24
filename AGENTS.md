@@ -23,7 +23,8 @@ If you are not sure which of the two applies today, ask.
 1. Say what a new folder is for before you add it.
 2. Write one file at a time and explain it in plain words.
 3. Give each file and each change its own commit. Say what it does in the message.
-4. Run `pnpm check` before you say something is done.
+4. Run `pnpm check` and go through [the checklist](docs/review-checklist.md) before you say
+   something is done.
 5. Do not push, open a pull request or publish anything unless the owner asks.
 
 ## Rules the code follows
