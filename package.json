@@ -9,7 +9,9 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "check": "turbo run lint typecheck test && turbo run build"
+    "check": "turbo run lint typecheck test && turbo run build",
+    "infra:start": "docker compose -f infra/compose.yaml up --detach --wait",
+    "infra:stop": "docker compose -f infra/compose.yaml down"
   },
   "devDependencies": {
     "@typescript/native": "catalog:",

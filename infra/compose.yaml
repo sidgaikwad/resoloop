@@ -1,0 +1,90 @@
+# The programs Resoloop needs while you work on it. Start them with: pnpm infra:start
+#
+# The passwords are plain text on purpose. They only work on this computer:
+# "127.0.0.1" in front of each port means no other computer can connect.
+# Never use this file on a real server.
+name: resoloop
+
+# How often Docker asks a program "are you ready?":
+# every second while it starts, then every 10 seconds.
+x-check: &check
+  start_period: 30s
+  start_interval: 1s
+  interval: 10s
+  timeout: 3s
+  retries: 3
+
+services:
+  # The database. Everything we must never lose lives here.
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: resoloop
+      POSTGRES_PASSWORD: resoloop
+      POSTGRES_DB: resoloop
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "resoloop"]
+
+  # Stands in front of the database, so many requests can share a few connections.
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.2-p0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_USER: resoloop
+      DB_PASSWORD: resoloop
+      AUTH_TYPE: scram-sha-256
+      LISTEN_PORT: 6432
+      # Lend a connection for one transaction, then give it to the next request.
+      POOL_MODE: transaction
+    ports:
+      - "127.0.0.1:6432:6432"
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "6432"]
+
+  # A fast list of jobs to do later, such as "publish this post at 9:00".
+  redis:
+    image: redis:8.12.2-alpine
+    # Write every change to disk, so a restart does not lose waiting jobs.
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      <<: *check
+      test: ["CMD", "redis-cli", "ping"]
+
+  # Holds videos and images. It speaks the same language as Amazon S3,
+  # so the same code works with a real storage company later.
+  # This one is RustFS. MinIO, the usual choice, was archived in 2026.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ACCESS_KEY: resoloop
+      RUSTFS_SECRET_KEY: resoloop-secret
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9000:9000"
+      # See the stored files at http://localhost:9001/rustfs/console/
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      <<: *check
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+
+# Where the data is kept. It stays when the programs stop.
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
