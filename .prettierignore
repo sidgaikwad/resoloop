@@ -1,0 +1,3 @@
+# Written by tools, not by us.
+pnpm-lock.yaml
+packages/db/migrations
