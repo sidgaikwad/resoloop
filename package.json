@@ -19,11 +19,9 @@
     "infra:stop": "docker compose -f infra/compose.yaml down"
   },
   "devDependencies": {
-    "@typescript/native": "catalog:",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   },
   "devEngines": {
     "packageManager": {
