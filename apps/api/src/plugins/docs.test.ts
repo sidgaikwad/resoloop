@@ -49,3 +49,9 @@ test("shows a route that is added straight on the app", async () => {
 
   expect(response.json()).toHaveProperty(["paths", "/late"]);
 });
+
+test("refuses a route that does not say what it sends back", async () => {
+  const app = await buildApp({ logger: false });
+
+  expect(() => app.get("/forgotten", () => ({}))).toThrow("GET /forgotten");
+});
