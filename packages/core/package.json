@@ -6,6 +6,7 @@
   "exports": {
     "./clock": "./src/clock.ts",
     "./errors": "./src/errors.ts",
+    "./ids": "./src/ids.ts",
     "./result": "./src/result.ts"
   },
   "scripts": {
