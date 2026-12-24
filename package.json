@@ -10,6 +10,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "turbo run lint typecheck test && turbo run build",
+    "db:generate": "pnpm --filter @resoloop/db generate",
     "infra:start": "docker compose -f infra/compose.yaml up --detach --wait",
     "infra:stop": "docker compose -f infra/compose.yaml down"
   },
