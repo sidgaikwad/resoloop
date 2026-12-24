@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["infra/compose.yaml", "mise.toml"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
