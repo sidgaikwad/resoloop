@@ -29,6 +29,8 @@ export async function createTestDatabase() {
 
   return {
     db,
+    // For code that opens its own connection, such as the API.
+    url: url.href,
     async close() {
       await close();
       await dropDatabase();
