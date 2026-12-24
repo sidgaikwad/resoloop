@@ -1,3 +1,4 @@
+import type { WorkspaceId } from "@resoloop/core/ids";
 import { sql } from "drizzle-orm";
 import { check, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
@@ -9,7 +10,7 @@ export const workspaces = pgTable(
   {
     // Postgres makes the id. Version 7 ids start with the time, so new rows
     // stay in order and the table stays fast when it is big.
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").$type<WorkspaceId>().primaryKey().default(sql`uuidv7()`),
 
     name: text("name").notNull(),
 
