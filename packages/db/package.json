@@ -24,7 +24,7 @@
   "dependencies": {
     "@resoloop/core": "workspace:*",
     "@resoloop/env": "workspace:*",
-    "drizzle-orm": "^0.45.4",
+    "drizzle-orm": "catalog:",
     "pg": "^8.23.1"
   }
 }

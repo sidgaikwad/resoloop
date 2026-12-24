@@ -1,0 +1,25 @@
+{
+  "name": "@resoloop/test-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./database": "./src/database.ts",
+    "./factories": "./src/factories.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@resoloop/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@resoloop/db": "workspace:*",
+    "@resoloop/env": "workspace:*",
+    "drizzle-orm": "catalog:"
+  }
+}
