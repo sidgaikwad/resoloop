@@ -10,6 +10,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "pnpm format:check && pnpm unused && turbo run lint typecheck test && turbo run build",
+    "check:changed": "pnpm format:check && pnpm unused && turbo run lint typecheck test --affected && turbo run build --affected",
     "format": "prettier --write apps packages infra docs .github \"*.{json,yaml,md}\"",
     "format:check": "prettier --check apps packages infra docs .github \"*.{json,yaml,md}\"",
     "unused": "knip",
