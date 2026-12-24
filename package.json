@@ -9,9 +9,10 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "check": "pnpm format:check && turbo run lint typecheck test && turbo run build",
+    "check": "pnpm format:check && pnpm unused && turbo run lint typecheck test && turbo run build",
     "format": "prettier --write apps packages infra docs .github \"*.{json,yaml,md}\"",
     "format:check": "prettier --check apps packages infra docs .github \"*.{json,yaml,md}\"",
+    "unused": "knip",
     "db:generate": "pnpm --filter @resoloop/db generate",
     "db:migrate": "pnpm --filter @resoloop/db migrate",
     "db:seed": "pnpm --filter @resoloop/db seed",
@@ -19,6 +20,7 @@
     "infra:stop": "docker compose -f infra/compose.yaml down"
   },
   "devDependencies": {
+    "knip": "^6.57.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "catalog:"
