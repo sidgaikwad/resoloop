@@ -31,5 +31,5 @@ test("never shows private details when something breaks", async () => {
 
   expect(response.statusCode).toBe(500);
   expect(response.body).not.toContain("10.0.0.5");
-  expect(response.json().error.code).toBe("INTERNAL");
+  expect(response.json()).toMatchObject({ error: { code: "INTERNAL" } });
 });
