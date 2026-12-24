@@ -14,6 +14,15 @@ export async function addDocs(app: FastifyInstance) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
+  // Every route must say what it sends back. If one forgets, the app does not start.
+  // A route that should stay off the page, on purpose, says "hide: true".
+  app.addHook("onRoute", ({ method, url, schema }) => {
+    if (schema?.hide || schema?.response) return;
+    throw new Error(
+      `${String(method)} ${url} does not say what it sends back. Add a response shape to its schema.`,
+    );
+  });
+
   // Collects every route into one description, in a standard format called OpenAPI.
   // It only sees routes added after it has loaded, so we wait for it.
   await app.register(swagger, {
