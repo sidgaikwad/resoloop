@@ -9,35 +9,37 @@ You cannot connect an account yet.
 ## Start it on your computer
 
 You need [mise](https://mise.jdx.dev), which installs the right Node.js,
-[pnpm](https://pnpm.io) 12 and [Docker](https://www.docker.com).
+[pnpm](https://pnpm.io) 12 and [Docker](https://www.docker.com). Open Docker, then type:
 
 ```bash
-mise install
-pnpm install
-cp .env.example .env
-pnpm infra:start
-pnpm db:migrate
-pnpm db:seed
-pnpm dev
+make
 ```
+
+This installs what the project needs, creates your settings file `.env`, starts the database,
+fills it with pretend data, and runs the website and the API. The first time is slower,
+because it has to download everything.
 
 - The website: http://localhost:3000
 - The API, with a page that explains it: http://localhost:4000/docs
+
+Press Ctrl+C to stop the website and the API. Type `make stop` to stop the database too.
+The steps are in the [Makefile](Makefile), if you want to see them or run them one by one.
 
 ## Commands
 
 | Command            | What it does                                                       |
 | ------------------ | ------------------------------------------------------------------ |
+| `make`             | Sets up what is missing, then runs everything                      |
+| `make setup`       | The same, without running the website and the API                  |
+| `make stop`        | Stops the database, Redis and file storage. Your data stays        |
 | `pnpm dev`         | Runs the website and the API, and restarts them when you save      |
 | `pnpm check`       | Runs every check: layout, code rules, types, tests and build       |
 | `pnpm format`      | Lays out all the code the same way                                 |
-| `pnpm infra:start` | Starts the database, Redis and file storage                        |
-| `pnpm infra:stop`  | Stops them. Your data stays                                        |
 | `pnpm db:generate` | Writes the SQL after you change a table. Add `--name what_it_does` |
 | `pnpm db:migrate`  | Runs the SQL your database has not seen yet                        |
 | `pnpm db:seed`     | Adds pretend data                                                  |
 
-`pnpm check` needs the database running, because some tests use a real one.
+`pnpm check` needs the database running, because some tests use a real one. `make setup` starts it.
 
 ## What is where
 
