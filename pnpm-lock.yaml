@@ -218,6 +218,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@resoloop/env':
+        specifier: workspace:*
+        version: link:../../packages/env
       fastify:
         specifier: ^5.12.10
         version: 5.12.10

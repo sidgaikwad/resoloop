@@ -1,6 +1,8 @@
+import { readSettings } from "@resoloop/env";
 import { buildApp } from "./app.ts";
 
-const PORT = 4000;
+// First, so a wrong setting stops us before anything else starts.
+const settings = readSettings();
 
 const app = buildApp();
 
@@ -14,7 +16,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 }
 
 try {
-  await app.listen({ port: PORT });
+  await app.listen({ port: settings.API_PORT });
 } catch (error) {
   // For example, another program is already using the port.
   app.log.error(error);

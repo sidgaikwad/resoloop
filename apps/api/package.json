@@ -17,6 +17,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@resoloop/env": "workspace:*",
     "fastify": "^5.12.10"
   }
 }
