@@ -20,8 +20,11 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
     "@resoloop/env": "workspace:*",
     "@resoloop/validators": "workspace:*",
-    "fastify": "^5.12.10"
+    "@scalar/fastify-api-reference": "^1.89.0",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0"
   }
 }
