@@ -23,7 +23,7 @@ test("answers unknown addresses in our error format", async () => {
 
 test("never shows private details when something breaks", async () => {
   const app = await buildApp({ logger: false });
-  app.get("/broken", async () => {
+  app.get("/broken", { schema: { hide: true } }, async () => {
     throw new Error("could not reach the database at 10.0.0.5");
   });
 
