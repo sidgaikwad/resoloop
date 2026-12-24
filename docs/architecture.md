@@ -1,6 +1,20 @@
 # How it fits together
 
-## What runs today
+## From the outside
+
+```mermaid
+flowchart LR
+  person(["A startup or a creator"]) -.->|"sees what works, approves posts"| resoloop["Resoloop"]
+  resoloop -.->|"posts, numbers"| instagram["Instagram"]
+  resoloop -.->|"posts, numbers"| youtube["YouTube"]
+  resoloop -.->|"posts, numbers"| x["X"]
+```
+
+Every line is dotted, because none of this is built yet. The three on the right belong to other
+companies. They can be slow, change their rules or refuse us, so Resoloop has to keep working
+when they do.
+
+## Inside Resoloop today
 
 ```mermaid
 flowchart LR
