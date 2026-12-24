@@ -28,6 +28,7 @@
     "@typescript/native": "catalog:",
     "eslint": "catalog:",
     "eslint-config-next": "16.5.3",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "catalog:",
     "vitest": "catalog:"
