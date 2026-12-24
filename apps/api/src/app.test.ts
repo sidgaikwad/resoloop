@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { buildApp } from "./app.ts";
 
 test("says it is alive", async () => {
-  const app = buildApp({ logger: false });
+  const app = await buildApp({ logger: false });
 
   const response = await app.inject("/health");
 
@@ -11,7 +11,7 @@ test("says it is alive", async () => {
 });
 
 test("answers unknown addresses in our error format", async () => {
-  const app = buildApp({ logger: false });
+  const app = await buildApp({ logger: false });
 
   const response = await app.inject("/nope");
 
@@ -22,7 +22,7 @@ test("answers unknown addresses in our error format", async () => {
 });
 
 test("never shows private details when something breaks", async () => {
-  const app = buildApp({ logger: false });
+  const app = await buildApp({ logger: false });
   app.get("/broken", async () => {
     throw new Error("could not reach the database at 10.0.0.5");
   });
