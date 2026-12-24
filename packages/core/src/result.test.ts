@@ -22,7 +22,7 @@ test("makes you check before you use the value", () => {
   const result = readLikes("120");
 
   // @ts-expect-error TypeScript refuses this line, because it may have failed.
-  result.value;
+  void result.value;
 
   if (result.ok) {
     expect(result.value + 1).toBe(121);
