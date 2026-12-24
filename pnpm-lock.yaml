@@ -192,6 +192,9 @@ catalogs:
     drizzle-orm:
       specifier: ^0.45.4
       version: 0.45.4
+    eslint:
+      specifier: ^10
+      version: 10.17.0
     typescript:
       specifier: npm:@typescript/typescript6@^6.0.0
       version: 6.0.2
@@ -228,6 +231,9 @@ importers:
         specifier: ^5.12.10
         version: 5.12.10
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -237,6 +243,9 @@ importers:
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -256,6 +265,9 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -275,7 +287,7 @@ importers:
         specifier: 'catalog:'
         version: typescript@7.1.2
       eslint:
-        specifier: ^10
+        specifier: 'catalog:'
         version: 10.17.0(jiti@2.7.0)
       eslint-config-next:
         specifier: 16.5.3
@@ -289,12 +301,18 @@ importers:
 
   packages/core:
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -317,6 +335,9 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
@@ -332,6 +353,9 @@ importers:
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -342,6 +366,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
@@ -351,12 +378,31 @@ importers:
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+
+  packages/eslint-config:
+    dependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      typescript-eslint:
+        specifier: ^8.77.0
+        version: 8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
+    devDependencies:
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
 
   packages/test-kit:
     dependencies:
@@ -370,6 +416,9 @@ importers:
         specifier: 'catalog:'
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
@@ -379,6 +428,9 @@ importers:
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -394,12 +446,18 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
       '@resoloop/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -971,6 +1029,15 @@ packages:
   '@eslint/core@1.2.1':
     resolution: {integrity: sha512-MwcE1P+AZ4C6DWlpin/OmOA54mmIZ/+xZuJiQd4SyB29oAJjN30UW9wkKNptW2ctp4cEsvhlLY/CsQ1uoHDloQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@eslint/js@10.0.1':
+    resolution: {integrity: sha512-zeR9k5pd4gxjZ0abRoIaxdc7I3nDktoXZk2qOv9gCNWx3mVwEn32VRhyLaRsDiJjTs0xq/T8mfPtyuXu7GWBcA==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+    peerDependencies:
+      eslint: ^10.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
 
   '@eslint/object-schema@3.0.5':
     resolution: {integrity: sha512-vqTaUEgxzm+YDSdElad6PiRoX4t8VGDjCtt05zn4nU810UIx/uNEV7/lZJ6KwFThKZOzOxzXy48da+No7HZaMw==}
@@ -4068,6 +4135,10 @@ snapshots:
   '@eslint/core@1.2.1':
     dependencies:
       '@types/json-schema': 7.0.15
+
+  '@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0))':
+    optionalDependencies:
+      eslint: 10.17.0(jiti@2.7.0)
 
   '@eslint/object-schema@3.0.5': {}
 

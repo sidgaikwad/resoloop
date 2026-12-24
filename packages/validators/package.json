@@ -6,12 +6,15 @@
     "./draft": "./src/draft.ts"
   },
   "scripts": {
+    "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@resoloop/eslint-config": "workspace:*",
     "@resoloop/typescript-config": "workspace:*",
     "@typescript/native": "catalog:",
+    "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

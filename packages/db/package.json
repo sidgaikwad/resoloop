@@ -11,14 +11,17 @@
     "generate": "drizzle-kit generate",
     "migrate": "node src/migrate.ts",
     "seed": "node src/seed.ts",
+    "lint": "eslint",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@resoloop/eslint-config": "workspace:*",
     "@resoloop/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "@typescript/native": "catalog:",
     "drizzle-kit": "^0.31.11",
+    "eslint": "catalog:",
     "typescript": "catalog:"
   },
   "dependencies": {
