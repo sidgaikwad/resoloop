@@ -15,3 +15,7 @@ allowBuilds:
   esbuild: false
   sharp: false
   unrs-resolver: false
+
+# Refuse a version until it is 2 days old (in minutes). Stolen packages are usually
+# noticed and removed within hours, so waiting keeps most of them away from us.
+minimumReleaseAge: 2880
