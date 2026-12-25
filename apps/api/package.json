@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@fastify/swagger": "^9.10.0",
+    "@resoloop/core": "workspace:*",
     "@resoloop/db": "workspace:*",
     "@resoloop/env": "workspace:*",
     "@resoloop/idempotency": "workspace:*",
