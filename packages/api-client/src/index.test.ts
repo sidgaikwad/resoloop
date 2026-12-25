@@ -49,6 +49,18 @@ test("sends the key as a header and the name as the body", async () => {
   expect(data?.name).toBe("Acme");
 });
 
+test("puts the page size and the bookmark in the address", async () => {
+  const lastPage = { items: [], nextCursor: null };
+  fetchFromApi.mockResolvedValue(Response.json(lastPage));
+
+  const { data } = await api.GET("/workspaces", {
+    params: { query: { limit: 2, cursor: "abc" } },
+  });
+
+  expect(sent().url).toBe("http://api.test/workspaces?limit=2&cursor=abc");
+  expect(data).toEqual(lastPage);
+});
+
 test("hands back the API's problem when it says no", async () => {
   const problem = {
     type: "/problems/invalid-input",
