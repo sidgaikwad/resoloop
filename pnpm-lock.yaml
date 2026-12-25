@@ -503,9 +503,15 @@ importers:
 
   packages/workspaces:
     dependencies:
+      '@resoloop/core':
+        specifier: workspace:*
+        version: link:../core
       '@resoloop/db':
         specifier: workspace:*
         version: link:../db
+      '@resoloop/validators':
+        specifier: workspace:*
+        version: link:../validators
     devDependencies:
       '@resoloop/eslint-config':
         specifier: workspace:*
