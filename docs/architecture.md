@@ -62,7 +62,8 @@ A code rule keeps the layers apart, the same way it keeps the folders apart.
 ## Four ideas behind it
 
 1. **The website never touches the database.** It asks the API, so the rules about who may see
-   what live in one place.
+   what live in one place. It asks over plain HTTP, the same way everything else will
+   ([decision 8](decisions/0008-one-api-no-trpc.md)).
 2. **A wrong setting stops the app at the start.** That is better than a surprise later, when
    someone is using it.
 3. **Everything will belong to a workspace.** One workspace is one company or one creator.
