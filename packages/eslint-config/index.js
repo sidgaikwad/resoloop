@@ -26,6 +26,23 @@ const TESTS_MAY_ALSO_USE = {
   workspaces: ["test-kit"],
 };
 
+// The folder of a topic has three layers inside, each in a folder of its own.
+// The rules of a topic sit in the middle and import nothing from the outside,
+// so they do not change when the database or Instagram does.
+//
+//   domain       The rules of the topic. It knows no database and no web.
+//   application  What you can do, step by step. It reaches the outside
+//                only through what the domain describes.
+//   adapters     The outside: the database now, Instagram, YouTube and X later.
+//
+// "folders" says which of the folders its topic may use, a layer may use too.
+const TOPICS = ["workspaces"];
+const LAYERS = {
+  domain: { folders: ["core", "validators"], layers: [] },
+  application: { folders: ["core", "validators"], layers: ["domain"] },
+  adapters: { folders: "all", layers: ["domain"] },
+};
+
 // The rules about folders. The website adds these to the rules Next.js gives it.
 export function boundariesFor(folder) {
   const allowed = MAY_USE[folder];
@@ -51,6 +68,7 @@ export function boundariesFor(folder) {
         ],
       },
     },
+    ...layerRules(folder, allowed),
     {
       files: ["**/*.test.ts", "**/*.test.tsx"],
       rules: { "no-restricted-imports": onlyImport(folder, allowedInTests) },
@@ -58,7 +76,35 @@ export function boundariesFor(folder) {
   );
 }
 
-function onlyImport(folder, allowed) {
+// One set of rules for each layer of a topic.
+// Tests are left out here: they follow the rules of the whole folder.
+function layerRules(folder, allowed) {
+  if (!TOPICS.includes(folder)) return [];
+
+  return Object.entries(LAYERS).map(([layer, may]) => {
+    const folders = allowed.filter(
+      (name) =>
+        may.folders === "all" || may.folders.includes(name.split("/")[0]),
+    );
+    const closedLayers = Object.keys(LAYERS).filter(
+      (other) => other !== layer && !may.layers.includes(other),
+    );
+
+    return {
+      files: [`src/${layer}/**/*.ts`],
+      ignores: ["**/*.test.ts"],
+      rules: {
+        "no-restricted-imports": onlyImport(
+          `The ${layer} of ${folder}`,
+          folders,
+          closedLayers,
+        ),
+      },
+    };
+  });
+}
+
+function onlyImport(folder, allowed, closedLayers = []) {
   const others = allowed.map((name) => `${name}(/|$)`).join("|");
 
   return [
@@ -74,6 +120,10 @@ function onlyImport(folder, allowed) {
           message:
             "Import another folder by its name, such as @resoloop/core/ids.",
         },
+        ...closedLayers.map((layer) => ({
+          regex: `^(\\.\\./)+${layer}/`,
+          message: `${folder} may not use the ${layer}. The list is LAYERS in packages/eslint-config/index.js.`,
+        })),
       ],
     },
   ];
