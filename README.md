@@ -27,17 +27,18 @@ The steps are in the [Makefile](Makefile), if you want to see them or run them o
 
 ## Commands
 
-| Command            | What it does                                                       |
-| ------------------ | ------------------------------------------------------------------ |
-| `make`             | Sets up what is missing, then runs everything                      |
-| `make setup`       | The same, without running the website and the API                  |
-| `make stop`        | Stops the database, Redis and file storage. Your data stays        |
-| `pnpm dev`         | Runs the website and the API, and restarts them when you save      |
-| `pnpm check`       | Runs every check: layout, unused code, rules, types, tests, build  |
-| `pnpm format`      | Lays out all the code the same way                                 |
-| `pnpm db:generate` | Writes the SQL after you change a table. Add `--name what_it_does` |
-| `pnpm db:migrate`  | Runs the SQL your database has not seen yet                        |
-| `pnpm db:seed`     | Adds pretend data                                                  |
+| Command            | What it does                                                         |
+| ------------------ | -------------------------------------------------------------------- |
+| `make`             | Sets up what is missing, then runs everything                        |
+| `make setup`       | The same, without running the website and the API                    |
+| `make stop`        | Stops the database, Redis and file storage. Your data stays          |
+| `pnpm dev`         | Runs the website and the API, and restarts them when you save        |
+| `pnpm check`       | Runs every check: layout, unused code, rules, types, tests, build    |
+| `pnpm format`      | Lays out all the code the same way                                   |
+| `pnpm db:generate` | Writes the SQL after you change a table. Add `--name what_it_does`   |
+| `pnpm db:migrate`  | Runs the SQL your database has not seen yet                          |
+| `pnpm db:seed`     | Adds pretend data                                                    |
+| `pnpm api:client`  | Makes the website's client again after you change a route in the API |
 
 `pnpm check` needs the database running, because some tests use a real one. `make setup` starts it.
 
