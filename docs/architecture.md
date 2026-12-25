@@ -45,6 +45,19 @@ nothing uses them yet.
 | `packages/eslint-config`     | The code rules, including this last column                               |                                                                         |
 | `packages/typescript-config` | The TypeScript settings                                                  |                                                                         |
 
+## Inside the folder of a topic
+
+`packages/workspaces` is the first topic. Every topic gets the same three layers.
+
+| Layer         | What is in it                                                 | May use                                |
+| ------------- | ------------------------------------------------------------- | -------------------------------------- |
+| `domain`      | The rules of the topic. It knows no database and no web       | `core`, `validators`                   |
+| `application` | What you can do with the topic, step by step                  | The domain                             |
+| `adapters`    | The outside: the database now, Instagram, YouTube and X later | The domain, and the topic's own tables |
+
+`index.ts` is the front door. It joins the three layers, and it is all that other folders see.
+A code rule keeps the layers apart, the same way it keeps the folders apart.
+
 ## Four ideas behind it
 
 1. **The website never touches the database.** It asks the API, so the rules about who may see
