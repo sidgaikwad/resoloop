@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { buildApp } from "./app.ts";
+import { buildTestApp } from "./test-app.ts";
 
 test("says it is alive", async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
 
   const response = await app.inject("/health");
 
@@ -11,7 +11,7 @@ test("says it is alive", async () => {
 });
 
 test("answers unknown addresses in our error format", async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
 
   const response = await app.inject("/nope");
 
@@ -22,7 +22,7 @@ test("answers unknown addresses in our error format", async () => {
 });
 
 test("never shows private details when something breaks", async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
   app.get("/broken", { schema: { hide: true } }, async () => {
     throw new Error("could not reach the database at 10.0.0.5");
   });
