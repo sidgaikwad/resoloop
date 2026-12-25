@@ -5,6 +5,7 @@
   "exports": {
     "./client": "./src/client.ts",
     "./migrate": "./src/migrate.ts",
+    "./schema/idempotency-keys": "./src/schema/idempotency-keys.ts",
     "./schema/workspaces": "./src/schema/workspaces.ts"
   },
   "scripts": {
