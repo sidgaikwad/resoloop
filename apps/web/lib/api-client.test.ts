@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, askApi } from "./api-client";
 
@@ -63,4 +64,15 @@ test("gives a reason when a yes is not JSON", async () => {
   fetchFromApi.mockResolvedValue(new Response("<h1>Hello</h1>"));
 
   expect(await askApi(api.GET("/health"))).toMatchObject(noAnswer);
+});
+
+test("hands the errors of Next.js back to Next.js", async () => {
+  // Next.js stops a fetch with an error of its own while it builds a page ahead
+  // of time. "Not found" is another of its errors, and one a test can make.
+  fetchFromApi.mockImplementation(async () => notFound());
+
+  await expect(askApi(api.GET("/health"))).rejects.toMatchObject({
+    digest: expect.stringMatching(/^NEXT_/) as unknown,
+  });
+  expect(console.error).not.toHaveBeenCalled();
 });
