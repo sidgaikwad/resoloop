@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import { addAllowLists } from "./plugins/allow-lists.ts";
 import { addCacheRule } from "./plugins/cache.ts";
 import { addDatabase } from "./plugins/database.ts";
 import { addDocs } from "./plugins/docs.ts";
@@ -20,6 +21,7 @@ export async function buildApp({ databaseUrl, logger = true }: Options) {
   addCacheRule(app);
   addDatabase(app, databaseUrl);
   await addDocs(app);
+  addAllowLists(app);
   app.register(healthRoutes);
   app.register(readyRoutes);
   app.register(workspaceRoutes);
