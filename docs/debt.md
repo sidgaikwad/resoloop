@@ -15,3 +15,4 @@ Each one is fine for now. The last column says when it stops being fine.
 | The pretend data is only one workspace                             | Screens would still look empty                                    | The posts and numbers tables exist   |
 | The repository has no licence                                      | Others may read the code, but not use it                          | The owner decides whether they may   |
 | The website does not tell Next.js to ask the API again each time   | A page could show an answer from the day it was built             | The first page uses `askApi`         |
+| The docs program gets a new fingerprint on every request           | About 10 ms of work each time, for 5 MB                           | Many people read the docs            |
