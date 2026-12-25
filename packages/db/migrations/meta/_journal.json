@@ -8,6 +8,13 @@
       "when": 1798131711609,
       "tag": "0000_create_workspaces",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798213120447,
+      "tag": "0001_create_idempotency_keys",
+      "breakpoints": true
     }
   ]
 }
