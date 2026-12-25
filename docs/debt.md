@@ -24,3 +24,4 @@ Each one is fine for now. The last column says when it stops being fine.
 | A repeat waits for the first try, at most 5 seconds                   | When the first try is very slow, the repeat fails instead of hearing "still working"        | Some work takes longer than a second                    |
 | The website believes an answer from the API without checking it again | If something between the two changes an answer, a page could read a field that is not there | The website and the API are released at different times |
 | The tool that makes the client asks for TypeScript 5, and gets 6      | A warning when you install. A test fails if the tool ever makes different types             | openapi-typescript supports TypeScript 6                |
+| Anyone who can reach the API can list every workspace                 | On a real server, strangers could read the name of every customer                           | Login exists                                            |
