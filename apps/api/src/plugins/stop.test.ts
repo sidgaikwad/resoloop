@@ -1,7 +1,7 @@
 import { setTimeout } from "node:timers/promises";
 import Fastify from "fastify";
 import { expect, test } from "vitest";
-import { buildApp } from "../app.ts";
+import { buildTestApp } from "../test-app.ts";
 import { addCleanStop } from "./stop.ts";
 
 // fetch keeps its connection open after an answer, the same as a browser does.
@@ -9,7 +9,7 @@ import { addCleanStop } from "./stop.ts";
 const options = { timeout: 3000 };
 
 test("stops as soon as the last answer is out", options, async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
   const started = Promise.withResolvers<void>();
   app.get("/slow", { schema: { hide: true } }, async () => {
     started.resolve();
