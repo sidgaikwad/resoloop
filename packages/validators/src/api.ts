@@ -13,6 +13,14 @@ export type Ready = z.infer<typeof readySchema>;
 
 // Every failure, whatever went wrong.
 export const failureSchema = z.object({
-  error: z.object({ code: z.string(), message: z.string() }),
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    // Only when what you sent is wrong: which fields, and what to change.
+    // A form can show each message next to its own box.
+    fields: z
+      .array(z.object({ field: z.string(), message: z.string() }))
+      .optional(),
+  }),
 });
 export type Failure = z.infer<typeof failureSchema>;
