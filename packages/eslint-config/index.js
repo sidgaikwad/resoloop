@@ -10,13 +10,17 @@ const MAY_USE = {
   env: [],
   db: ["core", "env"],
   "test-kit": ["core", "env", "db"],
-  api: ["core", "validators", "env", "db"],
+  // One folder for each topic. A topic may open the connection and touch
+  // its own tables, and nobody else's.
+  workspaces: ["core", "db/client", "db/schema/workspaces"],
+  api: ["core", "validators", "env", "db", "workspaces"],
   web: ["core", "validators"],
 };
 
 // Only the tests of a folder may import these, so the real app never loads test code.
 const TESTS_MAY_ALSO_USE = {
   api: ["test-kit"],
+  workspaces: ["test-kit"],
 };
 
 // The rules about folders. The website adds these to the rules Next.js gives it.
