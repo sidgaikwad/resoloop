@@ -65,6 +65,18 @@ test("never lets you pick the id", async () => {
   expect(response.json<Workspace>().id).not.toBe(id);
 });
 
+test("sends the id and the name, and no other column of the table", async () => {
+  const made = await makeWorkspace({ name: "Two fields" });
+  const list = await app.inject({ url: "/workspaces?limit=1" });
+
+  const [row] = await testDatabase.db.select().from(workspaces).limit(1);
+  expect(Object.keys(row ?? {})).toContain("createdAt");
+  const { id } = made.json<Workspace>();
+  expect(made.json()).toEqual({ id, name: "Two fields" });
+  expect(list.json()).toMatchObject({ items: [{ id, name: "Two fields" }] });
+  expect(list.body).not.toContain("createdAt");
+});
+
 test("makes one workspace when the same click arrives twice", async () => {
   const key = randomUUID();
   const before = await testDatabase.db.$count(workspaces);
