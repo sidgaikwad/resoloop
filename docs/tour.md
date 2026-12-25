@@ -1,12 +1,12 @@
 # The tour: see that it is really there
 
-Seven stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 25 minutes.
+Eight stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 30 minutes.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
 Nothing here can break anything. The tour adds a few workspaces to the database on your
-computer, and at the last stop you change one line and put it back.
+computer, and at the last two stops you change one line and put it back.
 
 When something new is built, it gets a stop here.
 
@@ -353,7 +353,7 @@ pnpm --filter api test
 FAIL  src/describe.test.ts > the saved description still matches the routes
 AssertionError: A route changed, but the saved description did not. Run: pnpm api:client
 
-Tests  1 failed | 54 passed (55)
+Tests  1 failed
 ```
 
 **b.** The description that the client was made from no longer matches the routes, and a
@@ -373,6 +373,90 @@ For a change you want to keep, you would run `pnpm api:client` and commit what i
 - [`packages/api-client/src/routes.d.ts`](../packages/api-client/src/routes.d.ts): the types
   made from it.
 - [`apps/web/lib/api-client.ts`](../apps/web/lib/api-client.ts): where the website gets its client.
+
+## Stop 8. What may go in, and what may come out
+
+An allow-list names what may pass, and everything else stays behind. Every shape of a route
+is one. Later there will be secrets in the database, such as the key to someone's Instagram
+account, and this is what keeps them there.
+
+**Guess first.** You send a name, and also an id, a date and `isAdmin`. What happens to those three?
+
+**Run it.**
+
+```bash
+curl -s -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d '{"name":"Mine","id":"00000000-0000-4000-8000-000000000001","createdAt":"1999-01-01","isAdmin":true}'; echo
+```
+
+**Now the way out.** Ask Postgres for the whole row, then ask the API for the same one:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select * from workspaces order by id desc limit 1"
+```
+
+```bash
+curl -s "http://localhost:4000/workspaces?limit=1" | jq -c .items
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+{"id":"01a2af2e-7395-759f-800d-9e2817b05a25","name":"Mine"}
+```
+
+```
+                  id                  | name |          created_at
+--------------------------------------+------+-------------------------------
+ 01a2af2e-7395-759f-800d-9e2817b05a25 | Mine | 2026-12-25 21:49:46.769494+00
+(1 row)
+```
+
+```
+[{"id":"01a2af2e-7395-759f-800d-9e2817b05a25","name":"Mine"}]
+```
+
+They were dropped. The id is not the one you sent, and neither is the date. On the way out,
+the table has three columns and the API sends two, because the shape names two.
+
+</details>
+
+**Guess first.** Someone changes the shape so that it lets everything through. What notices?
+
+**Do it.**
+
+1. Open [`packages/validators/src/workspace.ts`](../packages/validators/src/workspace.ts).
+2. In the line that starts with `export const workspaceSchema`, change `z.object` to
+   `z.looseObject`. Save.
+3. Look at the first window, where `make` runs.
+
+<details>
+<summary>What you should see</summary>
+
+The API starts again by itself after you save, and this time it refuses. In the long line:
+
+```
+A route lets too much through:
+POST /workspaces sends anything as (any other field)
+GET /workspaces sends anything as items.(each item).(any other field)
+```
+
+After it: `Failed running 'src/server.ts'. Waiting for file changes before restarting...`
+
+It looks at every shape when it starts. It also refuses an answer with a field whose name
+sounds like a secret, such as `accessToken`.
+
+</details>
+
+**Put it back.** Change it to `z.object` again and save. The API starts, and `git status`
+should say that nothing changed.
+
+**Where it is written.**
+
+- [`packages/validators/src/workspace.ts`](../packages/validators/src/workspace.ts):
+  `newWorkspaceSchema` is what may go in, `workspaceSchema` what may come out.
+- [`apps/api/src/plugins/allow-lists.ts`](../apps/api/src/plugins/allow-lists.ts):
+  `addAllowLists` looks at every shape when the API starts.
 
 ## When you are done
 
