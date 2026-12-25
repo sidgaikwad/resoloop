@@ -8,7 +8,8 @@ const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
 // Runs every SQL file in migrations that this database has not seen yet, in order.
 // The database remembers which ones it has, so running this twice is safe.
 export async function migrateDatabase(url: string) {
-  const { db, close } = connectToDatabase(url);
+  // 0 means no limit. Changing a big table can take minutes, and that is fine.
+  const { db, close } = connectToDatabase(url, { longestQuery: 0 });
   try {
     await migrate(db, { migrationsFolder: MIGRATIONS });
   } finally {
