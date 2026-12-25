@@ -21,7 +21,7 @@ flowchart LR
   person(["You, in a browser"]) --> web["Website<br/>apps/web, Next.js"]
   person -->|"reads /docs"| api["API<br/>apps/api, Fastify"]
   web -.->|"askApi, not used yet"| api
-  api -.->|"from stage 2"| pgbouncer["PgBouncer<br/>shares connections"]
+  api --> pgbouncer["PgBouncer<br/>shares connections"]
   pgbouncer --> postgres[("Postgres<br/>the data")]
   redis[("Redis<br/>jobs for later")]
   storage[("RustFS<br/>videos and images")]
