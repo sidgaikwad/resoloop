@@ -227,6 +227,9 @@ importers:
       '@fastify/swagger':
         specifier: ^9.10.0
         version: 9.10.0(supports-color@10.2.2)
+      '@resoloop/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@resoloop/db':
         specifier: workspace:*
         version: link:../../packages/db
