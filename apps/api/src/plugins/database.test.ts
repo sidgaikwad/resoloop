@@ -1,4 +1,5 @@
 import { setTimeout } from "node:timers/promises";
+import { connectToDatabase } from "@resoloop/db/client";
 import { workspaces } from "@resoloop/db/schema/workspaces";
 import { createTestDatabase } from "@resoloop/test-kit/database";
 import { makeWorkspace } from "@resoloop/test-kit/factories";
@@ -44,4 +45,13 @@ test("the last request gets its answer before the connection closes", async () =
 
   expect(await (await answer).json()).toBe(1);
   await expect(app.db.$count(workspaces)).rejects.toThrow();
+});
+
+test("a question that takes too long fails, instead of waiting forever", async () => {
+  const { db, close } = connectToDatabase(testDatabase.url, {
+    longestQuery: 100,
+  });
+
+  await expect(db.execute("select pg_sleep(1)")).rejects.toThrow();
+  await close();
 });
