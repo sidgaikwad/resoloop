@@ -2,7 +2,7 @@ import {
   newWorkspaceSchema,
   workspaceSchema,
 } from "@resoloop/validators/workspace";
-import { createWorkspace } from "@resoloop/workspaces";
+import { workspacesOn } from "@resoloop/workspaces";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { problemAnswer } from "../problems.ts";
@@ -10,6 +10,8 @@ import { problemAnswer } from "../problems.ts";
 // A route does the web part only: check what came in, ask the folder of that topic
 // to do the work, and say how it went. It knows nothing about tables.
 export async function workspaceRoutes(app: FastifyInstance) {
+  const workspaces = workspacesOn(app.db);
+
   // With this, TypeScript knows what is in request.body from the rule on "body".
   app.withTypeProvider<ZodTypeProvider>().post(
     "/workspaces",
@@ -22,7 +24,7 @@ export async function workspaceRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const workspace = await createWorkspace(app.db, request.body);
+      const workspace = await workspaces.create(request.body);
 
       // 201 means "made", where 200 only means "fine".
       return reply.code(201).send(workspace);
