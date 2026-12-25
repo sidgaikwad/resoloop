@@ -1,0 +1,392 @@
+# The tour: see that it is really there
+
+Seven stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 25 minutes.
+
+Guess before you run. A wrong guess teaches more than a right answer that you only read.
+
+Nothing here can break anything. The tour adds a few workspaces to the database on your
+computer, and at the last stop you change one line and put it back.
+
+When something new is built, it gets a stop here.
+
+## Before you start
+
+You need two terminal windows, both in the folder of the project.
+
+In the first one, start everything and leave it running:
+
+```bash
+make
+```
+
+Wait for the line `API: http://localhost:4000/docs`. From now on, every request you send
+shows up in this window as a line with `"url"` in it. Keep an eye on it.
+
+The second window is for the commands below.
+
+## The road one request takes
+
+When you ask the API to make a workspace, the request goes down this road. The stops follow it.
+
+```
+you                                          a command now, the website later
+└─ apps/api/src/routes/workspaces.ts         the route: only the web part
+   ├─ packages/validators                    is what you sent allowed?        stop 2
+   ├─ packages/idempotency                   did this click come before?      stop 3
+   └─ packages/workspaces                    everything about workspaces
+      ├─ src/application                     the steps, in order
+      ├─ src/domain                          the rules
+      └─ src/adapters                        the SQL
+         └─ Postgres, table "workspaces"     where it is kept                 stop 4
+```
+
+## Stop 1. The map
+
+**Guess first.** How many things can the API do today?
+
+**Look.** Open http://localhost:4000/docs in a browser and count the entries in the list on
+the left. In a narrow window, that list is behind the button with three lines.
+
+<details>
+<summary>What you should see</summary>
+
+Four:
+
+| Entry                             | Address            |
+| --------------------------------- | ------------------ |
+| Is the API alive?                 | `GET /health`      |
+| Can the API do real work?         | `GET /ready`       |
+| Make a workspace                  | `POST /workspaces` |
+| List workspaces, the newest first | `GET /workspaces`  |
+
+Nobody wrote this page. Each route says which shapes it takes and gives back, and the page is
+made from those shapes every time the API starts. A route that does not say what it sends
+back stops the API from starting.
+
+</details>
+
+**Where it is written.**
+
+- [`apps/api/src/routes/`](../apps/api/src/routes): one file for each group of routes.
+- [`apps/api/src/plugins/docs.ts`](../apps/api/src/plugins/docs.ts): `addDocs` makes the page.
+
+## Stop 2. The check at the door
+
+**Guess first.** You ask for a workspace whose name is three spaces. What comes back?
+
+- **a.** `201`: it is made.
+- **b.** `400`: "you sent something wrong".
+- **c.** `500`: "something went wrong on our side".
+
+**Run it.**
+
+```bash
+curl -si -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d '{"name":"   "}'
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+HTTP/1.1 400 Bad Request
+cache-control: no-store
+content-type: application/problem+json; charset=utf-8
+
+{"type":"/problems/invalid-input","title":"Something you sent needs a change.","status":400,"fields":[{"field":"name","message":"Write a name."}]}
+```
+
+**b.** The name was checked at the door, before any of our own code ran, so nothing reached
+the database. The answer names the field, so a form can show the message next to the right
+box. Every "no" from the API has this same shape.
+
+</details>
+
+**Where it is written.**
+
+- [`packages/validators/src/workspace.ts`](../packages/validators/src/workspace.ts):
+  `newWorkspaceSchema` is the rule about names.
+- [`apps/api/src/plugins/errors.ts`](../apps/api/src/plugins/errors.ts): `addErrorFormat`
+  turns a broken rule into that answer.
+- [`apps/api/src/problems.ts`](../apps/api/src/problems.ts): `PROBLEMS` lists every "no"
+  the API can say.
+
+## Stop 3. A double click
+
+**Guess first.** The same request arrives twice, as after a double click. Both carry the same
+`Idempotency-Key`. How many workspaces named Acme exist afterwards?
+
+**Run it.**
+
+```bash
+KEY=$(uuidgen); for click in 1 2; do curl -si -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $KEY" -d '{"name":"Acme"}' | grep -iE "^HTTP|^idempotent|Acme"; done
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+HTTP/1.1 201 Created
+{"id":"01a2aedd-bfe9-7b1b-a7e4-7279b390ac0e","name":"Acme"}
+HTTP/1.1 201 Created
+idempotent-replayed: true
+{"id":"01a2aedd-bfe9-7b1b-a7e4-7279b390ac0e","name":"Acme"}
+```
+
+One. Your id will be different, but it is the same id both times. The second answer is the
+first one, given again, and `idempotent-replayed: true` says so.
+
+</details>
+
+**Where it is written.**
+
+- [`packages/idempotency/src/index.ts`](../packages/idempotency/src/index.ts): `doOnce`
+  remembers each key together with the answer it gave.
+- [`apps/api/src/routes/workspaces.ts`](../apps/api/src/routes/workspaces.ts): the route
+  hands the work to `doOnce`.
+
+## Stop 4. Look in the database yourself
+
+So far the API told you what it did. Now do not ask the API. Ask Postgres.
+
+**Guess first.** Where does the API remember that it has seen a key: in its own memory, or in
+the database?
+
+**Run it.**
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select id, name from workspaces order by id desc"
+```
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select key, answer from idempotency_keys"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+                  id                  |    name
+--------------------------------------+-------------
+ 01a2aedd-bfe9-7b1b-a7e4-7279b390ac0e | Acme
+ 01900000-0000-7000-8000-000000000001 | Demo Studio
+(2 rows)
+
+                 key                  |                             answer
+--------------------------------------+----------------------------------------------------------------
+ d8785187-6195-4343-8464-58838d5e96b2 | {"id": "01a2aedd-bfe9-7b1b-a7e4-7279b390ac0e", "name": "Acme"}
+(1 row)
+```
+
+In the database. Acme is there once, next to the pretend workspace that `make` added. The
+second table holds your key and the answer that was given for it, so a repeat still gets the
+same answer after the API has restarted. The request with three spaces left nothing behind.
+
+</details>
+
+**Where it is written.**
+
+- [`packages/workspaces/src/adapters/workspace-table.ts`](../packages/workspaces/src/adapters/workspace-table.ts):
+  the only file that reads and writes the `workspaces` table.
+- [`packages/db/src/schema/`](../packages/db/src/schema): what each table looks like.
+- [`packages/db/migrations/`](../packages/db/migrations): the SQL that made them.
+
+## Stop 5. The list, one page at a time
+
+First make three more:
+
+```bash
+for name in One Two Three; do curl -s -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "{\"name\":\"$name\"}"; echo; done
+```
+
+**Guess first.** There are five workspaces now. You ask for two. How does the API tell you
+where to go on?
+
+**Run it.**
+
+```bash
+curl -s "http://localhost:4000/workspaces?limit=2" | jq
+```
+
+<details>
+<summary>What you should see</summary>
+
+```json
+{
+  "items": [
+    {
+      "id": "01a2aedd-e3d0-77e5-9997-67f34a85c5cf",
+      "name": "Three"
+    },
+    {
+      "id": "01a2aedd-e3b9-7435-bf1f-2de609a37c4b",
+      "name": "Two"
+    }
+  ],
+  "nextCursor": "MDFhMmFlZGQtZTNiOS03NDM1LWJmMWYtMmRlNjA5YTM3YzRi"
+}
+```
+
+The newest two, and `nextCursor`: a bookmark that says where this page stopped. There are no
+page numbers.
+
+</details>
+
+**Now hand the bookmark back.** This asks for the first page, takes its `nextCursor`, and
+asks again with it:
+
+```bash
+CURSOR=$(curl -s "http://localhost:4000/workspaces?limit=2" | jq -r .nextCursor); curl -s "http://localhost:4000/workspaces?limit=2&cursor=$CURSOR" | jq -c
+```
+
+**Guess first.** What is inside a cursor? Unwrap one:
+
+```bash
+curl -s "http://localhost:4000/workspaces?limit=2" | jq -r .nextCursor | base64 -d; echo
+```
+
+<details>
+<summary>What you should see</summary>
+
+The second page holds One and Acme, and its own `nextCursor` for the third page.
+
+Unwrapped, the cursor is the id of the last workspace on the page: the id of Two. The next
+page means "go on behind this one". It is wrapped so that callers hand it back as it is and
+do not build their own.
+
+</details>
+
+**Where it is written.**
+
+- [`packages/workspaces/src/adapters/workspace-table.ts`](../packages/workspaces/src/adapters/workspace-table.ts):
+  `list` is the query. "Older than the bookmark, the newest first."
+- [`packages/workspaces/src/application/list-workspaces.ts`](../packages/workspaces/src/application/list-workspaces.ts):
+  `listWorkspaces` asks for one row more than a page, to know whether there is a next page.
+- [`apps/api/src/cursor.ts`](../apps/api/src/cursor.ts): `makeCursor` wraps the id and
+  `readCursor` unwraps it.
+- [Decision 9](decisions/0009-lists-use-a-cursor.md): why not page numbers, with what we measured.
+
+## Stop 6. Who may keep a copy
+
+A browser may keep a copy of an answer and show it again later without asking. That is fast,
+and wrong when the answer has changed.
+
+**Guess first.** May a browser keep the answer of `/health`?
+
+**Run it.**
+
+```bash
+curl -si http://localhost:4000/health | grep -i cache-control
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+cache-control: no-store
+```
+
+No. `no-store` means "do not keep this". Every answer of the API starts with it. Scroll up:
+the answers at stop 2 had it too.
+
+</details>
+
+One thing may be kept: the program behind the page at `/docs`, which is almost 5 MB.
+
+**Guess first.** You download it twice. The second time you show the API the fingerprint of
+your copy. How many bytes travel the second time?
+
+**Run it.** The first command downloads the program and saves its fingerprint. The second
+one sends the fingerprint along.
+
+```bash
+curl -s -o /dev/null --etag-save /tmp/resoloop-etag -w "%{http_code}, %{size_download} bytes\n" http://localhost:4000/docs/js/scalar.js
+```
+
+```bash
+curl -s -o /dev/null --etag-compare /tmp/resoloop-etag -w "%{http_code}, %{size_download} bytes\n" http://localhost:4000/docs/js/scalar.js
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+200, 4904677 bytes
+304, 0 bytes
+```
+
+None. `304` means "your copy is still right", and nothing more is sent. The number of bytes
+in the first line can differ a little.
+
+</details>
+
+**Where it is written.**
+
+- [`apps/api/src/plugins/cache.ts`](../apps/api/src/plugins/cache.ts): `addCacheRule` says
+  "do not keep" for every answer, and `letBrowsersKeep` makes the fingerprint and answers `304`.
+
+## Stop 7. Break it on purpose
+
+The website does not write its calls to the API by hand. It uses a client that is made from
+the API's description of itself. So what happens when someone changes a route and forgets
+the client?
+
+**Guess first.** You change one line of a route. What notices?
+
+- **a.** Nothing, until a user complains.
+- **b.** A test.
+
+**Do it.**
+
+1. Open [`apps/api/src/routes/workspaces.ts`](../apps/api/src/routes/workspaces.ts).
+2. Find `List workspaces, the newest first` and change it to `List the workspaces`. Save.
+3. Run the API's tests:
+
+```bash
+pnpm --filter api test
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+FAIL  src/describe.test.ts > the saved description still matches the routes
+AssertionError: A route changed, but the saved description did not. Run: pnpm api:client
+
+Tests  1 failed | 54 passed (55)
+```
+
+**b.** The description that the client was made from no longer matches the routes, and a
+test says so, with the command that fixes it. `pnpm check` runs this test, and so does GitHub.
+
+</details>
+
+**Put it back.** Change the words back to `List workspaces, the newest first` and save. Run
+the tests again and they pass. `git status` should say that nothing changed.
+
+For a change you want to keep, you would run `pnpm api:client` and commit what it makes.
+
+**Where it is written.**
+
+- [`apps/api/src/describe.test.ts`](../apps/api/src/describe.test.ts): the test that noticed.
+- [`packages/api-client/openapi.json`](../packages/api-client/openapi.json): the saved description.
+- [`packages/api-client/src/routes.d.ts`](../packages/api-client/src/routes.d.ts): the types
+  made from it.
+- [`apps/web/lib/api-client.ts`](../apps/web/lib/api-client.ts): where the website gets its client.
+
+## When you are done
+
+Press Ctrl+C in the first window. The database keeps running until you type `make stop`.
+
+Then open [What I learned](LEARNING.md) and answer the questions for these stops in your own
+words, with the code closed.
+
+## What the tour cannot show yet
+
+- **A page of the website that calls the API.** The client is ready and tested, and no page
+  uses it yet.
+- **Login.** Anyone who can reach the API can make and list workspaces. That is in
+  [the list of shortcuts](debt.md).
+
+If you see something different from what a stop says, stop there. Either this page is out of
+date or something is broken, and both are worth knowing.
