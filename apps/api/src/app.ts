@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import { addDatabase } from "./plugins/database.ts";
 import { addDocs } from "./plugins/docs.ts";
-import { addErrorFormat } from "./plugins/errors.ts";
+import { addErrorFormat, earlyErrors } from "./plugins/errors.ts";
 import { addCleanStop } from "./plugins/stop.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { readyRoutes } from "./routes/ready.ts";
@@ -12,7 +12,7 @@ type Options = { databaseUrl: string; logger?: boolean };
 // Puts the API together, but does not start it.
 // Tests use this directly, so they never need a real port.
 export async function buildApp({ databaseUrl, logger = true }: Options) {
-  const app = Fastify({ logger });
+  const app = Fastify({ logger, ...earlyErrors });
 
   addCleanStop(app);
   addErrorFormat(app);
