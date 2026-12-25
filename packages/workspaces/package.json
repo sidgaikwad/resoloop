@@ -23,6 +23,7 @@
   "dependencies": {
     "@resoloop/core": "workspace:*",
     "@resoloop/db": "workspace:*",
-    "@resoloop/validators": "workspace:*"
+    "@resoloop/validators": "workspace:*",
+    "drizzle-orm": "catalog:"
   }
 }
