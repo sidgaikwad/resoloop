@@ -18,3 +18,4 @@ Each one is fine for now. The last column says when it stops being fine.
 | The docs program gets a new fingerprint on every request           | About 10 ms of work each time, for 5 MB                           | Many people read the docs            |
 | The API only listens for requests from the same computer           | In a container on a real server, nobody could reach it            | The API first runs in a container    |
 | The number of database connections, 10, is written in the code     | A bigger server cannot use more without a code change             | The API runs on a real server        |
+| A broken database connection is logged as a plain sentence         | A log tool that expects JSON gets a line it cannot read           | Logs go to a log tool                |
