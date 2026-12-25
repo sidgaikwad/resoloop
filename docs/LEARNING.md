@@ -1,6 +1,7 @@
 # What I learned
 
 Close the code, then answer in your own words. If you cannot, open it again: it is not finished.
+To see each of these work first, take [the tour](tour.md).
 Only the owner writes the answers here.
 
 ## Settings: `packages/env`
@@ -24,5 +25,47 @@ _Not answered yet._
 ## Connections: `packages/db/src/client.ts`
 
 What is a pool, and what would go wrong without one?
+
+_Not answered yet._
+
+## The page that explains the API: `apps/api/src/plugins/docs.ts`
+
+Nobody writes the page at `/docs` by hand. Where does it come from?
+
+_Not answered yet._
+
+## The check at the door: `packages/validators`
+
+Why is what you send checked before any of our own code runs?
+
+_Not answered yet._
+
+## A double click: `packages/idempotency`
+
+How does the API know that a second request is the same click as the first?
+
+_Not answered yet._
+
+## The folder of a topic: `packages/workspaces`
+
+Why may the API not read or write the `workspaces` table itself?
+
+_Not answered yet._
+
+## Lists: `packages/validators/src/page.ts`
+
+Why does a list hand out a cursor, and not page numbers?
+
+_Not answered yet._
+
+## Copies: `apps/api/src/plugins/cache.ts`
+
+What does `no-store` tell a browser, and why does every answer start with it?
+
+_Not answered yet._
+
+## The client: `packages/api-client`
+
+What stops someone from changing a route and forgetting the website?
 
 _Not answered yet._
