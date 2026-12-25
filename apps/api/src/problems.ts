@@ -43,7 +43,15 @@ export function problemFromStatus(status: number): Problem {
 export const PROBLEM_FORMAT = "application/problem+json";
 
 export function sendProblem(reply: FastifyReply, problem: Problem) {
-  return reply.code(problem.status).type(PROBLEM_FORMAT).send(problem);
+  return (
+    reply
+      .code(problem.status)
+      .type(PROBLEM_FORMAT)
+      // A "no" must never be kept, even on a route whose real answer may be.
+      // Otherwise people still see the failure long after we fixed it.
+      .header("cache-control", "no-store")
+      .send(problem)
+  );
 }
 
 // For the "response" list of a route, so /docs shows what a "no" looks like.
