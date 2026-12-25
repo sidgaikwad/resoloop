@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-// What the API sends back. The API promises these shapes and the website checks them,
-// so changing one side without the other is an error you see before your users do.
+// What the API sends back. The API promises these shapes, and the website's client is
+// made from them (pnpm api:client), so changing one side without the other is an
+// error you see before your users do.
 // For the shape of every "no", see problem.ts.
 
 // The answer of /health.
