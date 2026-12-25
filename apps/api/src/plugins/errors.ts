@@ -63,6 +63,7 @@ export const earlyErrors = {
         `HTTP/1.1 ${problem.status} ${STATUS_CODES[problem.status]}`,
         `Content-Type: ${PROBLEM_FORMAT}`,
         `Content-Length: ${Buffer.byteLength(body)}`,
+        "Cache-Control: no-store",
         "Connection: close",
         "",
         body,
