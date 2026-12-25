@@ -1,11 +1,11 @@
 import { workspaces } from "@resoloop/db/schema/workspaces";
-import { failureSchema } from "@resoloop/validators/api";
 import {
   newWorkspaceSchema,
   workspaceSchema,
 } from "@resoloop/validators/workspace";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
+import { problemAnswer } from "../problems.ts";
 
 export async function workspaceRoutes(app: FastifyInstance) {
   // With this, TypeScript knows what is in request.body from the rule on "body".
@@ -16,7 +16,7 @@ export async function workspaceRoutes(app: FastifyInstance) {
         summary: "Make a workspace",
         // Fastify checks this first. If it fails, the code below never runs.
         body: newWorkspaceSchema,
-        response: { 201: workspaceSchema, 400: failureSchema },
+        response: { 201: workspaceSchema, 400: problemAnswer },
       },
     },
     async (request, reply) => {
