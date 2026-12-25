@@ -2,6 +2,7 @@ import { setTimeout } from "node:timers/promises";
 import Fastify from "fastify";
 import { expect, test } from "vitest";
 import { buildTestApp } from "../test-app.ts";
+import { earlyErrors } from "./errors.ts";
 import { addCleanStop } from "./stop.ts";
 
 // fetch keeps its connection open after an answer, the same as a browser does.
@@ -62,3 +63,28 @@ test(
     await failed;
   },
 );
+
+test("tells new visitors that we are leaving", options, async () => {
+  const app = Fastify(earlyErrors);
+  addCleanStop(app);
+  const started = Promise.withResolvers<void>();
+  const finish = Promise.withResolvers<string>();
+  app.get("/slow", () => {
+    started.resolve();
+    return finish.promise;
+  });
+  app.get("/more", () => "never reached");
+  const address = await app.listen({ port: 0 });
+
+  // One visitor is still waiting for an answer, so the app cannot stop yet.
+  const slow = fetch(`${address}/slow`);
+  await started.promise;
+  const stopped = app.close();
+  const more = await fetch(`${address}/more`);
+  finish.resolve("all of it");
+
+  expect(more.status).toBe(503);
+  expect(await more.json()).toMatchObject({ type: "/problems/stopping" });
+  expect(await (await slow).text()).toBe("all of it");
+  await stopped;
+});
