@@ -8,6 +8,7 @@ Each one is fine for now. The last column says when it stops being fine.
 | Anyone who can reach the API can make a workspace                  | On a real server, strangers could fill the database               | Login exists                         |
 | The website uses `http://localhost:4000` when `API_URL` is not set | On a real server, nobody notices a forgotten setting at the start | Before the first real server         |
 | Two TypeScript versions are installed, 6 and 7                     | A bigger install, and one more thing to explain                   | typescript-eslint supports version 7 |
+| A problem's `type` is `/problems/...`, not a full web address      | The standard prefers a full one, with a page that explains it     | Resoloop has its own web address     |
 | If you kill a test run, its test database stays behind             | Empty databases named `test_...` pile up                          | They get in the way                  |
 | `drizzle-kit` brings two old packages that nobody maintains        | A warning when you install                                        | Drizzle 1.0 is finished              |
 | The pretend data is only one workspace                             | Screens would still look empty                                    | The posts and numbers tables exist   |
