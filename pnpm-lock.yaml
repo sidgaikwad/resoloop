@@ -233,6 +233,9 @@ importers:
       '@resoloop/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@resoloop/idempotency':
+        specifier: workspace:*
+        version: link:../../packages/idempotency
       '@resoloop/validators':
         specifier: workspace:*
         version: link:../../packages/validators
@@ -439,6 +442,43 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 10.17.0(jiti@2.7.0)
+
+  packages/idempotency:
+    dependencies:
+      '@resoloop/core':
+        specifier: workspace:*
+        version: link:../core
+      '@resoloop/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
+    devDependencies:
+      '@resoloop/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@resoloop/test-kit':
+        specifier: workspace:*
+        version: link:../test-kit
+      '@resoloop/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      '@typescript/native':
+        specifier: 'catalog:'
+        version: typescript@7.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/test-kit:
     dependencies:
