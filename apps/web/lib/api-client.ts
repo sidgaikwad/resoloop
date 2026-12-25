@@ -1,35 +1,42 @@
+import { createApiClient } from "@resoloop/api-client";
 import { fail, ok, type Result } from "@resoloop/core/result";
 import { type Problem, problemSchema } from "@resoloop/validators/problem";
-import type { z } from "zod";
 
 // Next.js reads its own settings, so the website does not use @resoloop/env.
 // eslint-disable-next-line no-restricted-properties
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
+// Every route of the API, with its types. It is made from the API's own description,
+// so a path or a field the API does not have is a mistake you see while typing.
+export const api = createApiClient(API_URL);
+
 // What went wrong. It has no status, because when nothing answers, there is none.
 type Reason = Omit<Problem, "status">;
 
-// Asks the API for something, from the website's server. You say what shape you expect,
-// and you get either that shape or a reason. It never throws.
+// One call made with "api", before we know how it ended.
+type Call<Answer> = Promise<{
+  data?: Answer;
+  error?: unknown;
+  response: Response;
+}>;
+
+// Asks the API for something, from the website's server.
+// You get either the answer or a reason. It never throws.
 //
-//   const health = await askApi("/health", healthSchema);
+//   const health = await askApi(api.GET("/health"));
 //   if (health.ok) health.value.status;
 export async function askApi<Answer>(
-  path: string,
-  shape: z.ZodType<Answer>,
+  call: Call<Answer>,
 ): Promise<Result<Answer, Reason>> {
   try {
-    const response = await fetch(new URL(path, API_URL), {
-      // Give up after 5 seconds, so a page never hangs.
-      signal: AbortSignal.timeout(5000),
-    });
-    const body: unknown = await response.json();
+    const { data, error, response } = await call;
 
-    if (!response.ok) return fail(problemSchema.parse(body));
-    return ok(shape.parse(body));
+    if (!response.ok) return fail(problemSchema.parse(error));
+    // A yes from the API always carries the answer, so we can promise its type.
+    return ok(data as Answer);
   } catch (error) {
     // The API is off, too slow, or sent something we do not understand.
-    console.error(`Asking the API for ${path} failed:`, error);
+    console.error("Asking the API failed:", error);
     return fail({
       type: "/problems/no-answer",
       title: "We could not get an answer. Please try again.",
