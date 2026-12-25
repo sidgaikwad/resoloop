@@ -32,3 +32,14 @@ test("refuses a bad name from any caller, and saves nothing", async () => {
   await expect(made).rejects.toThrow();
   expect(await testDatabase.db.$count(workspaces)).toBe(before);
 });
+
+test("lists a page at a time, the newest first", async () => {
+  const workspaces = workspacesOn(testDatabase.db);
+  for (const name of ["One", "Two", "Three"]) await workspaces.create({ name });
+
+  const first = await workspaces.list({ limit: 2 });
+  const second = await workspaces.list({ limit: 2, after: first.next });
+
+  expect(first.items.map(({ name }) => name)).toEqual(["Three", "Two"]);
+  expect(second.items[0]?.name).toBe("One");
+});
