@@ -5,6 +5,7 @@
   "exports": {
     "./api": "./src/api.ts",
     "./draft": "./src/draft.ts",
+    "./page": "./src/page.ts",
     "./problem": "./src/problem.ts",
     "./workspace": "./src/workspace.ts"
   },
