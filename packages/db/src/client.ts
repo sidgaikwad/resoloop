@@ -23,4 +23,9 @@ export function connectToDatabase(url: string, { longestQuery = 5000 } = {}) {
   return { db: drizzle({ client: pool }), close: () => pool.end() };
 }
 
-export type Database = ReturnType<typeof connectToDatabase>["db"];
+// Anything you can ask questions through: the pool above, or one transaction on it.
+// So code that is handed a Database works the same inside a transaction.
+export type Database = Omit<
+  ReturnType<typeof connectToDatabase>["db"],
+  "$client"
+>;
