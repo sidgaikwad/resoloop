@@ -10,6 +10,10 @@ const PROBLEMS = {
   "not-found": { status: 404, title: "There is nothing at this address." },
   "too-big": { status: 413, title: "What you sent is too big." },
   "wrong-format": { status: 415, title: "Please send JSON." },
+  "key-reused": {
+    status: 422,
+    title: "This Idempotency-Key was already used for a different request.",
+  },
   internal: { status: 500, title: "Something went wrong on our side." },
   "not-ready": { status: 503, title: "The database does not answer." },
   stopping: { status: 503, title: "We are restarting. Please try again." },
