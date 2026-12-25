@@ -5,6 +5,7 @@ Each one is fine for now. The last column says when it stops being fine.
 | Shortcut                                                           | What it costs                                                     | Fix it when                          |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------ |
 | Anyone who can reach the API can read `/docs`                      | On a real server, strangers could see every route                 | Before the first real server         |
+| Anyone who can reach the API can make a workspace                  | On a real server, strangers could fill the database               | Login exists                         |
 | The website uses `http://localhost:4000` when `API_URL` is not set | On a real server, nobody notices a forgotten setting at the start | Before the first real server         |
 | Two TypeScript versions are installed, 6 and 7                     | A bigger install, and one more thing to explain                   | typescript-eslint supports version 7 |
 | If you kill a test run, its test database stays behind             | Empty databases named `test_...` pile up                          | They get in the way                  |
