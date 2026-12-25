@@ -60,7 +60,7 @@ nothing uses them yet.
 `index.ts` is the front door. It joins the three layers, and it is all that other folders see.
 A code rule keeps the layers apart, the same way it keeps the folders apart.
 
-## Four ideas behind it
+## Five ideas behind it
 
 1. **The website never touches the database.** It asks the API, so the rules about who may see
    what live in one place. It asks over plain HTTP, the same way everything else will
@@ -73,3 +73,6 @@ A code rule keeps the layers apart, the same way it keeps the folders apart.
    folder, and only through its front door, the one file its `package.json` points at. So a
    topic can change on the inside without breaking the rest. Tests may still look into a
    table, to see what was really saved.
+5. **Only what a shape names may pass.** Every route has a shape for what it takes and one for
+   what it sends. Other fields are dropped, so a key in a table does not end up in an answer.
+   The API does not start when a shape lets anything through.
