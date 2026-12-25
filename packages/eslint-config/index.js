@@ -10,12 +10,14 @@ const MAY_USE = {
   env: [],
   db: ["core", "env"],
   "test-kit": ["core", "env", "db"],
+  // Remembers what was already done. It has one table of its own.
+  idempotency: ["core", "db/client", "db/schema/idempotency-keys"],
   // One folder for each topic. A topic may open the connection and touch
   // its own tables, and nobody else's.
   workspaces: ["core", "validators", "db/client", "db/schema/workspaces"],
   // The API may open the connection, but it touches no table.
   // It asks the folder of that topic instead.
-  api: ["core", "validators", "env", "db/client", "workspaces"],
+  api: ["core", "validators", "env", "db/client", "idempotency", "workspaces"],
   web: ["core", "validators"],
 };
 
@@ -24,6 +26,7 @@ const TESTS_MAY_ALSO_USE = {
   // A test may look into any table, to see what was really saved.
   api: ["test-kit", "db"],
   workspaces: ["test-kit"],
+  idempotency: ["test-kit", "db"],
 };
 
 // The folder of a topic has three layers inside, each in a folder of its own.
