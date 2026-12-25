@@ -25,6 +25,7 @@
     "@resoloop/db": "workspace:*",
     "@resoloop/env": "workspace:*",
     "@resoloop/validators": "workspace:*",
+    "@resoloop/workspaces": "workspace:*",
     "@scalar/fastify-api-reference": "^1.89.0",
     "fastify": "^5.12.10",
     "fastify-type-provider-zod": "^7.0.0"
