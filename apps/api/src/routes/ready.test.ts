@@ -4,7 +4,9 @@ import { expect, test } from "vitest";
 import { buildTestApp } from "../test-app.ts";
 
 const notReady = {
-  error: { code: "NOT_READY", message: "The database does not answer." },
+  type: "/problems/not-ready",
+  title: "The database does not answer.",
+  status: 503,
 };
 
 test("is ready when the database answers", async () => {
