@@ -1,11 +1,11 @@
 import { healthSchema } from "@resoloop/validators/api";
 import Fastify from "fastify";
 import { expect, test } from "vitest";
-import { buildApp } from "../app.ts";
+import { buildTestApp } from "../test-app.ts";
 import { addDocs } from "./docs.ts";
 
 test("describes the health route, with the shape of its answer", async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
 
   const response = await app.inject("/docs/openapi.json");
 
@@ -30,7 +30,7 @@ test("describes the health route, with the shape of its answer", async () => {
 });
 
 test("shows the documentation as a page", async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
 
   const response = await app.inject("/docs/");
 
@@ -51,7 +51,7 @@ test("shows a route that is added straight on the app", async () => {
 });
 
 test("refuses a route that does not say what it sends back", async () => {
-  const app = await buildApp({ logger: false });
+  const app = await buildTestApp();
 
   expect(() => app.get("/forgotten", () => ({}))).toThrow("GET /forgotten");
 });
