@@ -5,6 +5,7 @@ import { addErrorFormat } from "./plugins/errors.ts";
 import { addCleanStop } from "./plugins/stop.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { readyRoutes } from "./routes/ready.ts";
+import { workspaceRoutes } from "./routes/workspaces.ts";
 
 type Options = { databaseUrl: string; logger?: boolean };
 
@@ -19,6 +20,7 @@ export async function buildApp({ databaseUrl, logger = true }: Options) {
   await addDocs(app);
   app.register(healthRoutes);
   app.register(readyRoutes);
+  app.register(workspaceRoutes);
 
   return app;
 }
