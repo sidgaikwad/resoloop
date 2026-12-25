@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "node --watch src/server.ts",
     "start": "node src/server.ts",
+    "describe": "node src/describe.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
+    "@resoloop/api-client": "workspace:*",
     "@resoloop/eslint-config": "workspace:*",
     "@resoloop/test-kit": "workspace:*",
     "@resoloop/typescript-config": "workspace:*",
