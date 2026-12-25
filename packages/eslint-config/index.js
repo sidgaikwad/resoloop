@@ -18,13 +18,17 @@ const MAY_USE = {
   // The API may open the connection, but it touches no table.
   // It asks the folder of that topic instead.
   api: ["core", "validators", "env", "db/client", "idempotency", "workspaces"],
-  web: ["core", "validators"],
+  // The website's way to call the API. It is made from the API's description of
+  // itself, a file, so it needs none of our code.
+  "api-client": [],
+  web: ["core", "validators", "api-client"],
 };
 
 // Only the tests of a folder may import these, so the real app never loads test code.
 const TESTS_MAY_ALSO_USE = {
   // A test may look into any table, to see what was really saved.
-  api: ["test-kit", "db"],
+  // One test reads the description the client was made from, to see it is still true.
+  api: ["test-kit", "db", "api-client"],
   workspaces: ["test-kit"],
   idempotency: ["test-kit", "db"],
 };
