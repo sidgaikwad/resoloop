@@ -17,7 +17,10 @@ test("answers unknown addresses in our error format", async () => {
 
   expect(response.statusCode).toBe(404);
   expect(response.json()).toEqual({
-    error: { code: "NOT_FOUND", message: "Nothing here: GET /nope" },
+    type: "/problems/not-found",
+    title: "There is nothing at this address.",
+    status: 404,
+    detail: "Nothing here: GET /nope",
   });
 });
 
@@ -31,5 +34,5 @@ test("never shows private details when something breaks", async () => {
 
   expect(response.statusCode).toBe(500);
   expect(response.body).not.toContain("10.0.0.5");
-  expect(response.json()).toMatchObject({ error: { code: "INTERNAL" } });
+  expect(response.json()).toMatchObject({ type: "/problems/internal" });
 });
