@@ -65,5 +65,6 @@ test.each([
   expect(head.toLowerCase()).toContain(
     "content-type: application/problem+json",
   );
+  expect(head.toLowerCase()).toContain("cache-control: no-store");
   expect(problem).toMatchObject({ status, type });
 });
