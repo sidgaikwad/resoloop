@@ -12,6 +12,10 @@ function pretendStore() {
       kept.push(name);
       return { id: "an-id" as WorkspaceId, name };
     },
+    // Making a workspace never reads the list.
+    async list() {
+      throw new Error("Nobody should ask for the list here.");
+    },
   };
   return { store, kept };
 }
