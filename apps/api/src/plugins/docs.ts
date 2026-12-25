@@ -6,6 +6,7 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from "fastify-type-provider-zod";
+import { letBrowsersKeep } from "./cache.ts";
 
 // The API describes itself. Each route says which Zod shapes it takes and gives back,
 // and the page at /docs is made from them, so the page can never be out of date.
@@ -38,13 +39,19 @@ export async function addDocs(app: FastifyInstance) {
   });
 
   // Turns that description into a page you can read and try.
-  await app.register(scalar, {
-    routePrefix: "/docs",
-    configuration: {
-      pageTitle: "Resoloop API",
-      // Send nothing about us to Scalar, and load nothing from its servers.
-      telemetry: false,
-      withDefaultFonts: false,
-    },
+  // The page is a group of its own, so "browsers may keep this" holds for it and
+  // for nothing else. Its program is 5 MB, and without this a browser would
+  // download all of it again on every visit.
+  await app.register(async (pages) => {
+    letBrowsersKeep(pages);
+    await pages.register(scalar, {
+      routePrefix: "/docs",
+      configuration: {
+        pageTitle: "Resoloop API",
+        // Send nothing about us to Scalar, and load nothing from its servers.
+        telemetry: false,
+        withDefaultFonts: false,
+      },
+    });
   });
 }
