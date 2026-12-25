@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import { addCacheRule } from "./plugins/cache.ts";
 import { addDatabase } from "./plugins/database.ts";
 import { addDocs } from "./plugins/docs.ts";
 import { addErrorFormat, earlyErrors } from "./plugins/errors.ts";
@@ -16,6 +17,7 @@ export async function buildApp({ databaseUrl, logger = true }: Options) {
 
   addCleanStop(app);
   addErrorFormat(app);
+  addCacheRule(app);
   addDatabase(app, databaseUrl);
   await addDocs(app);
   app.register(healthRoutes);
