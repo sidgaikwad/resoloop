@@ -11,6 +11,9 @@ type Workspace = { id: WorkspaceId; name: string };
 // "somewhere that keeps workspaces". Nobody here knows that it is Postgres.
 export type WorkspaceStore = {
   add(name: string): Promise<Workspace>;
+  // The newest first, and never more than "count" of them.
+  // With "after", the list goes on behind that workspace, with the older ones.
+  list(count: number, after?: WorkspaceId): Promise<Workspace[]>;
 };
 
 // Every name passes through here before it is saved, whoever asks.
