@@ -13,13 +13,16 @@ const MAY_USE = {
   // One folder for each topic. A topic may open the connection and touch
   // its own tables, and nobody else's.
   workspaces: ["core", "db/client", "db/schema/workspaces"],
-  api: ["core", "validators", "env", "db", "workspaces"],
+  // The API may open the connection, but it touches no table.
+  // It asks the folder of that topic instead.
+  api: ["core", "validators", "env", "db/client", "workspaces"],
   web: ["core", "validators"],
 };
 
 // Only the tests of a folder may import these, so the real app never loads test code.
 const TESTS_MAY_ALSO_USE = {
-  api: ["test-kit"],
+  // A test may look into any table, to see what was really saved.
+  api: ["test-kit", "db"],
   workspaces: ["test-kit"],
 };
 
