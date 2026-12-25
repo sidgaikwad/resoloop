@@ -55,3 +55,17 @@ test("refuses a route that does not say what it sends back", async () => {
 
   expect(() => app.get("/forgotten", () => ({}))).toThrow("GET /forgotten");
 });
+
+test("does not send the big docs program a second time", async () => {
+  const app = await buildTestApp();
+
+  const first = await app.inject("/docs/js/scalar.js");
+  const again = await app.inject({
+    url: "/docs/js/scalar.js",
+    headers: { "if-none-match": first.headers.etag as string },
+  });
+
+  expect(first.body.length).toBeGreaterThan(1_000_000);
+  expect(again.statusCode).toBe(304);
+  expect(again.body).toBe("");
+});
