@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const noAnswer = { ok: false, error: { code: "NO_ANSWER" } };
+const noAnswer = { ok: false, error: { type: "/problems/no-answer" } };
 
 test("gives you the answer in the shape you asked for", async () => {
   fetchFromApi.mockResolvedValue(Response.json({ status: "ok" }));
@@ -26,8 +26,8 @@ test("gives you the answer in the shape you asked for", async () => {
 });
 
 test("gives you the API's own reason when it refuses", async () => {
-  const error = { code: "NOT_FOUND", message: "Nothing here: GET /nope" };
-  fetchFromApi.mockResolvedValue(Response.json({ error }, { status: 404 }));
+  const error = { type: "/problems/not-found", title: "Nope.", status: 404 };
+  fetchFromApi.mockResolvedValue(Response.json(error, { status: 404 }));
 
   expect(await askApi("/nope", healthSchema)).toEqual({ ok: false, error });
 });
