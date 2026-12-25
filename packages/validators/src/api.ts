@@ -7,6 +7,10 @@ import { z } from "zod";
 export const healthSchema = z.object({ status: z.literal("ok") });
 export type Health = z.infer<typeof healthSchema>;
 
+// The answer of /ready, when it is.
+export const readySchema = z.object({ status: z.literal("ready") });
+export type Ready = z.infer<typeof readySchema>;
+
 // Every failure, whatever went wrong.
 export const failureSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
