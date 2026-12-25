@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@resoloop/api-client": "workspace:*",
     "@resoloop/core": "workspace:*",
     "@resoloop/validators": "workspace:*",
     "next": "16.5.3",
