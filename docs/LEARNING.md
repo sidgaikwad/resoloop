@@ -69,3 +69,9 @@ _Not answered yet._
 What stops someone from changing a route and forgetting the website?
 
 _Not answered yet._
+
+## What may pass: `apps/api/src/plugins/allow-lists.ts`
+
+Why do we list what may go out, and not what must stay in?
+
+_Not answered yet._
