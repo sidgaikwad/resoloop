@@ -12,7 +12,7 @@ const MAY_USE = {
   "test-kit": ["core", "env", "db"],
   // One folder for each topic. A topic may open the connection and touch
   // its own tables, and nobody else's.
-  workspaces: ["core", "db/client", "db/schema/workspaces"],
+  workspaces: ["core", "validators", "db/client", "db/schema/workspaces"],
   // The API may open the connection, but it touches no table.
   // It asks the folder of that topic instead.
   api: ["core", "validators", "env", "db/client", "workspaces"],
