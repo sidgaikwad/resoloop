@@ -35,11 +35,10 @@ test("says which field is wrong, and saves nothing", async () => {
 
   expect(response.statusCode).toBe(400);
   expect(response.json()).toEqual({
-    error: {
-      code: "INVALID_INPUT",
-      message: "Something you sent needs a change.",
-      fields: [{ field: "name", message: "Write a name." }],
-    },
+    type: "/problems/invalid-input",
+    title: "Something you sent needs a change.",
+    status: 400,
+    fields: [{ field: "name", message: "Write a name." }],
   });
   expect(await testDatabase.db.$count(workspaces)).toBe(before);
 });
@@ -49,7 +48,8 @@ test("answers clearly when you send nothing at all", async () => {
 
   expect(response.statusCode).toBe(400);
   expect(response.json()).toMatchObject({
-    error: { code: "INVALID_INPUT", fields: [{ field: "body" }] },
+    type: "/problems/invalid-input",
+    fields: [{ field: "body" }],
   });
 });
 
