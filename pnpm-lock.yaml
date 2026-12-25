@@ -300,9 +300,6 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@resoloop/eslint-config':
         specifier: workspace:*
