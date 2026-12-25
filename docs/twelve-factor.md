@@ -156,7 +156,7 @@ that many copies share a few real ones.
 
 ## 9. Disposability: fast start, clean stop, safe when killed
 
-**Today: keeps, with one hole we know.**
+**Today: keeps.**
 
 **The rule:** starting takes a few seconds at most. Asked to stop, the app finishes what it
 is doing. Killed without warning, it leaves nothing broken.
@@ -170,9 +170,11 @@ is doing. Killed without warning, it leaves nothing broken.
 | Asked to stop, with answers going on | Finishes them, and waits at most 8 seconds ([`stop.ts`](../apps/api/src/plugins/stop.ts)) |
 | Killed without warning               | The other copy kept answering, and a new copy answered after 0.55 seconds                 |
 
-**The hole:** a request that was going on when the app was killed gets no answer. If the
-caller tries again, `POST /workspaces` makes a second workspace. Jobs will need the same
-care: publishing a post twice must be impossible.
+**The hole we found, and closed the same day:** a request that was going on when the app was
+killed gets no answer, so the caller tries again. That used to make a second workspace. Now
+`POST /workspaces` needs an `Idempotency-Key`, and a retry with the same key gets the first
+answer. We killed a process halfway through and tried again: one workspace. Jobs will need
+the same care, because publishing a post twice must be impossible.
 
 ## 10. Dev/prod parity: your computer and the real server are alike
 
