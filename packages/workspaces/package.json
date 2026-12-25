@@ -21,6 +21,8 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@resoloop/db": "workspace:*"
+    "@resoloop/core": "workspace:*",
+    "@resoloop/db": "workspace:*",
+    "@resoloop/validators": "workspace:*"
   }
 }
