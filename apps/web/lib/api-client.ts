@@ -1,6 +1,7 @@
 import { createApiClient } from "@resoloop/api-client";
 import { fail, ok, type Result } from "@resoloop/core/result";
 import { type Problem, problemSchema } from "@resoloop/validators/problem";
+import { unstable_rethrow } from "next/navigation";
 
 // Next.js reads its own settings, so the website does not use @resoloop/env.
 // eslint-disable-next-line no-restricted-properties
@@ -35,6 +36,10 @@ export async function askApi<Answer>(
     // A yes from the API always carries the answer, so we can promise its type.
     return ok(data as Answer);
   } catch (error) {
+    // Next.js stops a page on purpose with errors of its own, such as "not found"
+    // or "fill this part in later". Those are not ours to catch, so hand them back.
+    unstable_rethrow(error);
+
     // The API is off, too slow, or sent something we do not understand.
     console.error("Asking the API failed:", error);
     return fail({
