@@ -115,3 +115,77 @@ test("takes a key in quotes, the way the standard writes it", async () => {
   expect(quoted.statusCode).toBe(201);
   expect(plain.headers["idempotent-replayed"]).toBe("true");
 });
+
+type Page = { items: Workspace[]; nextCursor: string | null };
+
+// One page of the list. "query" is what follows the address, such as "?limit=2".
+async function listWorkspaces(query = "") {
+  const response = await app.inject({ url: `/workspaces${query}` });
+  return { response, page: response.json<Page>() };
+}
+
+test("lists a page at a time, the newest first", async () => {
+  for (const name of ["One", "Two", "Three"]) await makeWorkspace({ name });
+
+  const first = await listWorkspaces("?limit=2");
+  const cursor = first.page.nextCursor ?? "";
+  const second = await listWorkspaces(`?limit=2&cursor=${cursor}`);
+
+  expect(first.response.statusCode).toBe(200);
+  expect(first.page.items.map(({ name }) => name)).toEqual(["Three", "Two"]);
+  expect(second.page.items[0]?.name).toBe("One");
+});
+
+test("shows each one once, even when one is made between two pages", async () => {
+  const saved = await testDatabase.db.select().from(workspaces);
+  const seen: string[] = [];
+
+  let cursor: string | null = "";
+  while (cursor !== null) {
+    const { page } = await listWorkspaces(
+      cursor ? `?limit=3&cursor=${cursor}` : "?limit=3",
+    );
+    seen.push(...page.items.map(({ id }) => id));
+    cursor = page.nextCursor;
+    // While we read, someone else makes a workspace.
+    await makeWorkspace({ name: "Late" });
+  }
+
+  // No repeat, and no gap: all that were there when we started, and nothing else.
+  // The late ones sit above the place where we started.
+  expect(seen.toSorted()).toEqual(saved.map(({ id }) => id).toSorted());
+});
+
+test("gives 20 when you do not say how many", async () => {
+  const many = Array.from({ length: 25 }, (_, index) => ({
+    name: `W${index}`,
+  }));
+  await testDatabase.db.insert(workspaces).values(many);
+
+  const { page } = await listWorkspaces();
+
+  expect(page.items).toHaveLength(20);
+  expect(page.nextCursor).toEqual(expect.any(String));
+});
+
+const HAND_IT_BACK = "Send the nextCursor of the page before, unchanged.";
+
+test.each([
+  ["a cursor it did not make", "?cursor=hello", "cursor", HAND_IT_BACK],
+  ["an empty cursor", "?cursor=", "cursor", HAND_IT_BACK],
+  ["more than 100", "?limit=101", "limit", "Ask for at most 100 at a time."],
+  ["a limit that is a word", "?limit=all", "limit", "Write a number."],
+])(
+  "refuses %s, and says which part to change",
+  async (_, query, field, message) => {
+    const { response } = await listWorkspaces(query);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({
+      type: "/problems/invalid-input",
+      title: "Something you sent needs a change.",
+      status: 400,
+      fields: [{ field, message }],
+    });
+  },
+);
