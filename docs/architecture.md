@@ -20,7 +20,7 @@ when they do.
 flowchart LR
   person(["You, in a browser"]) --> web["Website<br/>apps/web, Next.js"]
   person -->|"reads /docs"| api["API<br/>apps/api, Fastify"]
-  web -.->|"askApi, not used yet"| api
+  web -.->|"the client, not used yet"| api
   api --> pgbouncer["PgBouncer<br/>shares connections"]
   pgbouncer --> postgres[("Postgres<br/>the data")]
   redis[("Redis<br/>jobs for later")]
@@ -32,19 +32,20 @@ nothing uses them yet.
 
 ## The parts
 
-| Folder                       | What it does                                                             | May use                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `apps/web`                   | The website people see                                                   | `core`, `validators`                                                                   |
-| `apps/api`                   | The server behind the website                                            | `core`, `validators`, `env`, `idempotency`, `workspaces`, and the connection from `db` |
-| `packages/core`              | Small basics: results, errors, ids and the clock                         | nothing                                                                                |
-| `packages/validators`        | The shapes of data going in and out                                      | `core`                                                                                 |
-| `packages/env`               | Reads the settings once, and stops the app if one is wrong               | nothing                                                                                |
-| `packages/db`                | The tables, the changes to them, and the connection                      | `core`, `env`                                                                          |
-| `packages/test-kit`          | A real, empty database for each test file                                | `core`, `env`, `db`                                                                    |
-| `packages/idempotency`       | Remembers what was already done, so a repeat is not done twice           | `core`, and its own table in `db`                                                      |
-| `packages/workspaces`        | Everything about workspaces. The API reaches their table only through it | `core`, and its own table in `db`                                                      |
-| `packages/eslint-config`     | The code rules, including this last column                               |                                                                                        |
-| `packages/typescript-config` | The TypeScript settings                                                  |                                                                                        |
+| Folder                       | What it does                                                                 | May use                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `apps/web`                   | The website people see                                                       | `core`, `validators`, `api-client`                                                     |
+| `apps/api`                   | The server behind the website                                                | `core`, `validators`, `env`, `idempotency`, `workspaces`, and the connection from `db` |
+| `packages/core`              | Small basics: results, errors, ids and the clock                             | nothing                                                                                |
+| `packages/validators`        | The shapes of data going in and out                                          | `core`                                                                                 |
+| `packages/env`               | Reads the settings once, and stops the app if one is wrong                   | nothing                                                                                |
+| `packages/db`                | The tables, the changes to them, and the connection                          | `core`, `env`                                                                          |
+| `packages/test-kit`          | A real, empty database for each test file                                    | `core`, `env`, `db`                                                                    |
+| `packages/idempotency`       | Remembers what was already done, so a repeat is not done twice               | `core`, and its own table in `db`                                                      |
+| `packages/workspaces`        | Everything about workspaces. The API reaches their table only through it     | `core`, and its own table in `db`                                                      |
+| `packages/api-client`        | The website's way to call the API, made from the API's description of itself | nothing                                                                                |
+| `packages/eslint-config`     | The code rules, including this last column                                   |                                                                                        |
+| `packages/typescript-config` | The TypeScript settings                                                      |                                                                                        |
 
 ## Inside the folder of a topic
 
