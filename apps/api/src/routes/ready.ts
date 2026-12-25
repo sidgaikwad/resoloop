@@ -1,11 +1,7 @@
 import { setTimeout } from "node:timers/promises";
-import {
-  type Failure,
-  failureSchema,
-  type Ready,
-  readySchema,
-} from "@resoloop/validators/api";
+import { type Ready, readySchema } from "@resoloop/validators/api";
 import type { FastifyInstance } from "fastify";
+import { makeProblem, problemAnswer, sendProblem } from "../problems.ts";
 
 // "Can I do real work?" The database must answer too, and /health does not ask it.
 //
@@ -18,23 +14,17 @@ export async function readyRoutes(app: FastifyInstance) {
     {
       schema: {
         summary: "Can the API do real work?",
-        response: { 200: readySchema, 503: failureSchema },
+        response: { 200: readySchema, 503: problemAnswer },
       },
     },
-    async (request, reply): Promise<Ready | Failure> => {
+    async (request, reply) => {
       try {
         // The smallest question there is. We only want to know if anyone answers.
         await Promise.race([app.db.execute("select 1"), giveUp(2000)]);
-        return { status: "ready" };
+        return { status: "ready" } satisfies Ready;
       } catch (error) {
         request.log.warn(error, "The database does not answer");
-        reply.code(503);
-        return {
-          error: {
-            code: "NOT_READY",
-            message: "The database does not answer.",
-          },
-        };
+        return sendProblem(reply, makeProblem("not-ready"));
       }
     },
   );
