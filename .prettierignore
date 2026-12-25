@@ -1,3 +1,5 @@
 # Written by tools, not by us.
 pnpm-lock.yaml
 packages/db/migrations
+packages/api-client/openapi.json
+packages/api-client/src/routes.d.ts
