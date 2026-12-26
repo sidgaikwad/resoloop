@@ -15,6 +15,18 @@ export const newWorkspaceSchema = z.object({
 });
 export type NewWorkspace = z.infer<typeof newWorkspaceSchema>;
 
+const MOST_NAMES = 1000;
+
+// What you send to make many workspaces at once, such as one for each of your clients.
+// Every name follows the rule above, and one wrong name refuses the whole list. So you
+// can fix it and send it again, and never have to find out which half was made.
+export const workspaceImportSchema = z.object({
+  names: z
+    .array(newWorkspaceSchema.shape.name, "Write a list of names.")
+    .min(1, "Write at least one name.")
+    .max(MOST_NAMES, `Send at most ${MOST_NAMES} names at a time.`),
+});
+
 // What you get back.
 export const workspaceSchema = z.object({ id: z.uuid(), name: z.string() });
 export type Workspace = z.infer<typeof workspaceSchema>;
