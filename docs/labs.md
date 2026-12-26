@@ -1,7 +1,7 @@
 # Labs
 
 Small things we broke on purpose, to see what happens. Each one ran in a throwaway copy.
-Labs 3 and 4 are programs you can run yourself.
+Labs 3, 4 and 5 are programs you can run yourself.
 
 ## 1. Using a package we never asked for
 
@@ -120,3 +120,76 @@ button, `pipeline` stops reading and hangs up. The 2 MB extra were already on th
 
 **The rule:** work that takes long gets a signal when it starts. We decide each time who may press
 the button. The code is in [`cancel.ts`](../packages/labs/src/cancel.ts).
+
+## 5. A worker thread or a child process
+
+**The question:** lab 2 says that heavy work gets its own thread, or its own program. Which one?
+A customer sends a broken video. Converting it takes more and more memory, until the system ends
+the process. What do the other customers see?
+
+**The words:**
+
+- A **process** is a running program. The system gives it an id and memory of its own.
+- A **thread** runs code inside a process. All threads of a process end when the process ends.
+- JavaScript runs one line at a time **on each thread**. Node is a C++ program, and it can start
+  more threads.
+- A child process is **not a new server**. It is a second program on the same computer, as if the
+  API typed `ffmpeg -i in.mp4 out.mp4` in another terminal tab.
+- A worker thread is **not a copy of the API**. It is the same process, which now runs two pieces of
+  our JavaScript at the same time.
+
+```mermaid
+flowchart LR
+  subgraph one["new Worker(...): one process"]
+    main1["Main thread<br/>answers requests"] <-->|"postMessage"| worker["Worker thread<br/>its own JavaScript"]
+  end
+  worker -.->|"the process is ended"| end1["Both threads are gone<br/>and the API with them"]
+```
+
+```mermaid
+flowchart LR
+  subgraph api["The API: process 1"]
+    main2["Main thread<br/>answers requests"]
+  end
+  subgraph other["spawn(...): process 2"]
+    child["Any program<br/>such as FFmpeg"]
+  end
+  main2 <-->|"input, output, exit code"| child
+  child -.->|"the process is ended"| end2["Only process 2 is gone<br/>the API gets an exit event"]
+```
+
+See it yourself. It takes about 2 seconds:
+
+```bash
+pnpm lab:crash
+```
+
+|                                        | Worker thread               | Child process           |
+| -------------------------------------- | --------------------------- | ----------------------- |
+| Process id                             | The same as the API         | Its own                 |
+| Ready to work after                    | about 55 ms                 | about 85 ms             |
+| Hand over 100 MB                       | **0 ms**, nothing is copied | about 75 ms, all copied |
+| The system ends it for too much memory | **The API is gone**         | The API still answers   |
+| Can run a program such as FFmpeg       | No, only JavaScript         | Yes, any program        |
+
+The times change with each run.
+
+**Not every crash of a thread ends the API.** We tried four more:
+
+| What goes wrong in the thread                    | The API                                  |
+| ------------------------------------------------ | ---------------------------------------- |
+| A mistake in our code, and we listen for `error` | Goes on                                  |
+| The same mistake, and nobody listens             | **Ends**                                 |
+| Our own objects pass the limit we gave it        | Goes on, and is told                     |
+| 300 MB of video in a thread with a limit of 64   | Nothing stops it. The API grew by 311 MB |
+
+The last one is the trap. The limit counts JavaScript objects, and not the bytes of a file.
+
+**The rule:**
+
+- **A worker thread** for computing in our own TypeScript, such as scoring thousands of posts.
+  Handing over is quick, and we know the code. Always listen for `error`.
+- **A child process** for a program that is not ours, and for files that customers send. FFmpeg is
+  both.
+
+The code is in [`crash.ts`](../packages/labs/src/crash.ts).
