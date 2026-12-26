@@ -7,7 +7,7 @@ import { workspaces } from "./schema/workspaces.ts";
 const DEMO_WORKSPACE = "01900000-0000-7000-8000-000000000001" as WorkspaceId;
 
 // Pretend data, so every screen has something to show.
-// Posts and 90 days of numbers join it when their tables exist.
+// Posts and 90 days of numbers join it when their tables exist. pretend.ts makes them already.
 export async function seedDatabase(db: Database) {
   await db
     .insert(workspaces)
