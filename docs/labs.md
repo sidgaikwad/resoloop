@@ -1,7 +1,7 @@
 # Labs
 
 Small things we broke on purpose, to see what happens. Each one ran in a throwaway copy.
-Lab 3 is a program you can run yourself.
+Labs 3 and 4 are programs you can run yourself.
 
 ## 1. Using a package we never asked for
 
@@ -88,3 +88,35 @@ memory. We saw 484 MB instead of 1,314 that way.
 **The rule:** a file moves through us with `pipeline`, and never as a whole. `fetch` is fine for
 receiving a big file, and for sending small ones. The code is in
 [`streams.ts`](../packages/labs/src/streams.ts).
+
+## 4. The customer leaves, and the work goes on
+
+**The question:** Priya's 300 MB video is in our storage, and our server is sending it to YouTube.
+At 100 MB, Priya sees a mistake in the title and closes the tab. How much does YouTube still get?
+
+See it yourself. It takes about 5 seconds:
+
+```bash
+pnpm lab:cancel
+```
+
+| How we send it                      | YouTube got |
+| ----------------------------------- | ----------- |
+| Nobody listens                      | 300 MB      |
+| The work gets a signal, and listens | **102 MB**  |
+
+**What it means:** Node tells our server that Priya left, and then does nothing about it. The code
+that sends the video never asks, so it carries on to the end.
+
+An **abort signal** connects the two. The `AbortController` is a button, and its `signal` is the
+wire from the button to the work. We give the wire to `pipeline`. When someone presses the
+button, `pipeline` stops reading and hangs up. The 2 MB extra were already on their way.
+
+**Who presses the button?** That is a choice for each kind of work:
+
+- **Closing the tab** is right for something only that person is waiting for, such as a preview.
+- **A real Cancel** is right for an import or a post. People close a tab and expect to find it
+  done later, so leaving must not stop it.
+
+**The rule:** work that takes long gets a signal when it starts. We decide each time who may press
+the button. The code is in [`cancel.ts`](../packages/labs/src/cancel.ts).
