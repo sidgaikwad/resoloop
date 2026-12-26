@@ -45,6 +45,7 @@ nothing uses them yet.
 | `packages/jobs`              | Writes long work down, and does it one step at a time                        | `core`, and its own table in `db`                                                              |
 | `packages/workspaces`        | Everything about workspaces. The API reaches their table only through it     | `core`, and its own table in `db`                                                              |
 | `packages/api-client`        | The website's way to call the API, made from the API's description of itself | nothing                                                                                        |
+| `packages/labs`              | Small programs to see something for yourself. No part of the product         | nothing                                                                                        |
 | `packages/eslint-config`     | The code rules, including this last column                                   |                                                                                                |
 | `packages/typescript-config` | The TypeScript settings                                                      |                                                                                                |
 
