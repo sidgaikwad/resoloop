@@ -239,6 +239,9 @@ importers:
       '@resoloop/idempotency':
         specifier: workspace:*
         version: link:../../packages/idempotency
+      '@resoloop/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
       '@resoloop/validators':
         specifier: workspace:*
         version: link:../../packages/validators
