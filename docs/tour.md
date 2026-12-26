@@ -954,9 +954,9 @@ rm packages/labs/leak.heapsnapshot
 ## Stop 16. More lines to the database
 
 1,000 people open their results page at the same moment. Our API has 10 open lines to the
-database, and the people take turns. We could open 80.
+database, and the people take turns. We could open 50.
 
-**Guess first.** Does everybody have the page much sooner with 80 than with 10?
+**Guess first.** Does everybody have the page much sooner with 50 than with 10?
 
 **Run it.** It takes about 10 seconds, and it uses the database that is already running. It only
 computes, and saves nothing.
@@ -976,7 +976,7 @@ pnpm lab:pool
    5 connections   everybody has it after 0.8 s   one question takes   4 ms
   10 connections   everybody has it after 0.6 s   one question takes   6 ms
   20 connections   everybody has it after 0.5 s   one question takes  10 ms
-  80 connections   everybody has it after 0.5 s   one question takes  39 ms
+  50 connections   everybody has it after 0.5 s   one question takes  22 ms
 ```
 
 Your seconds will be different. Up to about the number of cores, each line helps a lot. After that,
