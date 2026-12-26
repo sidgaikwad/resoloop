@@ -255,7 +255,7 @@ The code is in [`leak.ts`](../packages/labs/src/leak.ts).
 ## 7. A thousand questions for one database
 
 **The question:** 1,000 people open their results page at the same moment, so 1,000 questions wait
-for the database. Do they get it sooner with 80 connections than with 10?
+for the database. Do they get it sooner with 50 connections than with 10?
 
 A **connection** is an open line from our API to Postgres. We keep a few open and share them, and
 that is a **pool**. This line decides how many:
@@ -277,10 +277,10 @@ pnpm lab:pool
 | 5           | 0.8 s                        | 4 ms               |
 | **10**      | **0.6 s**                    | **6 ms**           |
 | 20          | 0.5 s                        | 10 ms              |
-| 80          | 0.5 s                        | 39 ms              |
+| 50          | 0.5 s                        | 22 ms              |
 
 **What it means:** this computer has 10 processor cores, so it works on about 10 questions at a
-time. With 80 connections, 80 questions start at once and take turns on those 10 cores. Each one
+time. With 50 connections, 50 questions start at once and take turns on those 10 cores. Each one
 takes longer, and everybody is ready at the same moment as before.
 
 ```mermaid
@@ -294,6 +294,10 @@ The other 990 have to wait somewhere. In our API, waiting costs almost nothing. 
 one of them needs a program of its own, with its own memory.
 
 On a small server with 2 cores it was even clearer: 2 connections and 90 both took 1.8 seconds.
+
+**Why the lab stops at 50.** Its first version went up to 80, and stopped with
+`sorry, too many clients already`. Postgres allows 100 for everybody together. PgBouncer had 20 of
+them open, two other programs had one each, and 20 + 2 + 80 is more than 100.
 
 **The rule:** the pool follows the cores of the database, and not the number of people. And never
 hold a connection while you wait for something slow, such as Instagram. When all ten are held,
