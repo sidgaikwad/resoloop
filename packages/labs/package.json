@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bouncer": "node src/bouncer.ts",
     "cancel": "node src/cancel.ts",
     "crash": "node src/crash.ts",
     "leak": "node --disable-warning=ExperimentalWarning src/leak.ts",
