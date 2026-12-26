@@ -106,3 +106,9 @@ _Not answered yet._
 Someone closes the tab. When should our work stop, and when should it go on?
 
 _Not answered yet._
+
+## Heavy work: `packages/labs/src/crash.ts`
+
+Why does FFmpeg get a program of its own, and not a thread inside the API?
+
+_Not answered yet._
