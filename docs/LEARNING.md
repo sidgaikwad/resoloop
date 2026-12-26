@@ -124,3 +124,9 @@ _Not answered yet._
 Why do 50 connections not give 1,000 people their page much sooner than 10?
 
 _Not answered yet._
+
+## PgBouncer: `packages/labs/src/bouncer.ts`
+
+Person 42 said who they are. Why did they get someone else's posts, and what does `begin` change?
+
+_Not answered yet._
