@@ -23,6 +23,9 @@ function importWorkspaces(names: string[], key: string = randomUUID()) {
   });
 }
 
+const cancel = (id: string) =>
+  app.inject({ method: "POST", url: `/v1/jobs/${id}/cancel` });
+
 // Asks again and again, the way a page with a progress bar does.
 function waitUntilFinished(address: string) {
   return vi.waitFor(async () => {
@@ -81,14 +84,52 @@ test("says which name is wrong, and starts nothing", async () => {
   expect(await db.$count(jobs)).toBe(before);
 });
 
-test("says so when there is no such job", async () => {
-  const response = await app.inject({ url: `/v1/jobs/${randomUUID()}` });
-
-  expect(response.statusCode).toBe(404);
-  expect(response.json()).toMatchObject({
-    type: "/problems/not-found",
-    detail: "There is no job with this id.",
+test("stops an import halfway, and keeps what was made", async () => {
+  const before = await db.$count(workspaces);
+  const names = Array.from({ length: 1000 }, (_, i) => `Client ${i}`);
+  const { id } = (await importWorkspaces(names)).json<Job>();
+  await vi.waitFor(async () => {
+    const job = (await app.inject({ url: `/v1/jobs/${id}` })).json<Job>();
+    expect(job.status).toBe("working");
   });
+
+  const response = await cancel(id);
+
+  expect(response.statusCode).toBe(200);
+  const job = response.json<Job>();
+  expect(job).toMatchObject({ id, status: "cancelled", total: 1000 });
+  expect(job.done).toBeLessThan(1000);
+
+  // The next import starts at once, and nothing more came from the one we stopped.
+  const next = (await importWorkspaces(["Next"])).json<Job>();
+  await waitUntilFinished(`/v1/jobs/${next.id}`);
+  expect(await db.$count(workspaces)).toBe(before + job.done + 1);
+});
+
+test("says that a job was finished when the cancel came too late", async () => {
+  const { id } = (await importWorkspaces(["Quick"])).json<Job>();
+  await waitUntilFinished(`/v1/jobs/${id}`);
+
+  const response = await cancel(id);
+
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({ status: "finished", done: 1 });
+});
+
+test("says so when there is no such job", async () => {
+  const noSuchId = randomUUID();
+  const answers = [
+    await app.inject({ url: `/v1/jobs/${noSuchId}` }),
+    await cancel(noSuchId),
+  ];
+
+  for (const response of answers) {
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({
+      type: "/problems/not-found",
+      detail: "There is no job with this id.",
+    });
+  }
 });
 
 test("says so when the id is not an id", async () => {
