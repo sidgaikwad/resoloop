@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Fourteen stops through what is built today. At each stop you guess, run one command, and see
+Fifteen stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -893,6 +893,63 @@ over our memory without a copy.
 - [`packages/labs/src/crash.ts`](../packages/labs/src/crash.ts): the same code, run in both ways.
 - [Lab 5](labs.md#5-a-worker-thread-or-a-child-process): a drawing of both, and which one to use
   when.
+
+## Stop 15. The memory that never comes back
+
+We publish 1,000 videos, and make a small preview picture for each one. To know how many are done,
+we put each picture in a list at the top of the file. It works, and every test passes.
+
+**Guess first.** JavaScript gives memory back by itself. How many of the 1,000 pictures are still
+in memory at the end?
+
+**Run it.** It takes about 2 seconds.
+
+```bash
+pnpm lab:leak
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+1000 videos, and a picture of 0.2 MB for each:
+
+  keeps every picture
+    after  250 videos:  250 pictures still here,  50 MB
+    after  500 videos:  500 pictures still here, 100 MB
+    after  750 videos:  750 pictures still here, 150 MB
+    after 1000 videos: 1000 pictures still here, 200 MB
+
+  keeps only a number
+    after  250 videos:    0 pictures still here,   0 MB
+    after  500 videos:    0 pictures still here,   0 MB
+    after  750 videos:    0 pictures still here,   0 MB
+    after 1000 videos:    0 pictures still here,   0 MB
+
+  Both know the answer: 1000 and 1000.
+
+  Saved what is in memory: packages/labs/leak.heapsnapshot
+```
+
+All of them. The list can still be used, so everything in it stays. That is a **memory leak**.
+
+</details>
+
+**Find the line.** Open any page in Chrome and press Cmd+Option+I. In the **Memory** tab, load the
+file from the last line. Type `Picture` in the filter, click one, and look at **Retainers** at the
+bottom. It names the list that holds it.
+
+**Clean up.**
+
+```bash
+rm packages/labs/leak.heapsnapshot
+```
+
+**Where it is written.**
+
+- [`packages/labs/src/leak.ts`](../packages/labs/src/leak.ts): the list, and the number.
+- [Lab 6](labs.md#6-a-thousand-pictures-that-never-leave): how we checked that our own API does not
+  leak.
 
 ## When you are done
 
