@@ -87,8 +87,10 @@ export async function workspaceRoutes(app: FastifyInstance) {
 
       if (result.value.repeated) reply.header("idempotent-replayed", "true");
       const job = result.value.answer;
+      // Ask in the same version, such as /v1. That is what "prefix" holds.
+      const location = `${app.prefix}/jobs/${job.id}`;
       // 202 means "accepted": we will do it, and it is not done yet.
-      return reply.code(202).header("location", `/jobs/${job.id}`).send(job);
+      return reply.code(202).header("location", location).send(job);
     },
   );
 
