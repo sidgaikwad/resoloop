@@ -31,3 +31,4 @@ Each one is fine for now. The last column says when it stops being fine.
 | A failed job does not try again, and does not say why                 | Someone has to read our log, and send again what is left                                    | A job reaches outside, such as Instagram                |
 | Anyone who knows a job's id can see how far it is                     | On a real server, strangers could follow someone else's import                              | Login exists                                            |
 | Nothing warns us when a change to /v1 could break someone's app       | We have to see it ourselves, in the changes to openapi.json                                 | The first app that is not ours uses the API             |
+| The warning about a blocked thread does not say which request did it  | We have to look near it in the log for a request that took as long                          | It happens on a real server                             |
