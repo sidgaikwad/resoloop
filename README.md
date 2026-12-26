@@ -52,5 +52,5 @@ The steps are in the [Makefile](Makefile), if you want to see them or run them o
 | `docs/`     | How it fits together, and why we chose what we chose     |
 
 Start with [how it fits together](docs/architecture.md). To see it work with your own eyes,
-take [the tour](docs/tour.md): eight stops, each with something to guess and a command to run.
+take [the tour](docs/tour.md): nine stops, each with something to guess and a command to run.
 If you are an AI helper, read [AGENTS.md](AGENTS.md) first.
