@@ -37,7 +37,7 @@ test("gives you the API's own reason when it refuses", async () => {
   fetchFromApi.mockResolvedValue(Response.json(error, { status: 400 }));
 
   const made = await askApi(
-    api.POST("/workspaces", {
+    api.POST("/v1/workspaces", {
       params: { header: { "idempotency-key": KEY } },
       body: { name: "" },
     }),
