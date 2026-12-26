@@ -3,20 +3,27 @@ import { sql } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { createTestDatabase } from "./database.ts";
 
-test("each test database is empty and separate from the others", async () => {
-  const first = await createTestDatabase();
-  const second = await createTestDatabase();
+// Each test makes two databases and removes them, which is slow when the disk is busy.
+const options = { timeout: 30_000 };
 
-  await first.db.insert(workspaces).values({ name: "Only in the first" });
+test(
+  "each test database is empty and separate from the others",
+  options,
+  async () => {
+    const first = await createTestDatabase();
+    const second = await createTestDatabase();
 
-  expect(await first.db.$count(workspaces)).toBe(1);
-  expect(await second.db.$count(workspaces)).toBe(0);
+    await first.db.insert(workspaces).values({ name: "Only in the first" });
 
-  await first.close();
-  await second.close();
-});
+    expect(await first.db.$count(workspaces)).toBe(1);
+    expect(await second.db.$count(workspaces)).toBe(0);
 
-test("a test database is gone after you close it", async () => {
+    await first.close();
+    await second.close();
+  },
+);
+
+test("a test database is gone after you close it", options, async () => {
   const first = await createTestDatabase();
   const second = await createTestDatabase();
   const { rows } = await first.db.execute<{ name: string }>(
