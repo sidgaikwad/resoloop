@@ -733,7 +733,7 @@ which everyone shares. When memory runs out, the API stops for all of them.
 **Guess first.** The video is 300 MB, and our code reads all of it before it sends it. How much
 memory does that need for one person? And if we pass it on in small pieces, for ten people at once?
 
-**Run it.** It takes about 15 seconds, and needs 1.5 GB of free memory for a moment. Storage and
+**Run it.** It takes about 20 seconds, and needs 1.5 GB of free memory for a moment. Storage and
 Instagram are pretend ones on your computer.
 
 ```bash
@@ -753,7 +753,8 @@ A video of 300 MB, from storage to Instagram:
   the same, ten people at once    150 MB of memory
 ```
 
-Your numbers will be a little different, and the order will not. Ten people with `pipeline` need
+Your numbers will be different, and the two in the middle can swap places. The first one can be
+much smaller when your computer is short of memory. Ten people with `pipeline` still need
 far less than one person without it. The second line is a trap: it is a stream, and `fetch` keeps
 a copy of all of it.
 
