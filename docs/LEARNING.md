@@ -75,3 +75,9 @@ _Not answered yet._
 Why do we list what may go out, and not what must stay in?
 
 _Not answered yet._
+
+## Long work: `packages/jobs`
+
+The API dies in the middle of a job. Why is no item lost, and none done twice?
+
+_Not answered yet._
