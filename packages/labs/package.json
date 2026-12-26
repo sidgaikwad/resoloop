@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "cancel": "node src/cancel.ts",
     "streams": "node src/streams.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
