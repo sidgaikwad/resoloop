@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Resoloop API",
-    "description": "What the website asks for, and what it gets back.",
+    "description": "What the website asks for, and what it gets back.\n\n## Versions\n\nThe start of an address, such as `/v1`, is its version. Inside a version we only add.\nWe do not rename or remove anything that your app may be reading, so ignore a field that\nyou do not know. A change that could break your app goes into a new version.\n\nWhen a version has to go, we say so at least 6 months before. From that day on:\n\n- every answer has a `Deprecation` header, with the day we said so\n- every answer has a `Sunset` header, with the day it stops\n- this page crosses its addresses out",
     "version": "0.0.0"
   },
   "components": {
@@ -116,7 +116,7 @@
         }
       }
     },
-    "/workspaces": {
+    "/v1/workspaces": {
       "post": {
         "summary": "Make a workspace",
         "requestBody": {
@@ -398,7 +398,7 @@
         }
       }
     },
-    "/workspaces/imports": {
+    "/v1/workspaces/imports": {
       "post": {
         "summary": "Make many workspaces at once",
         "description": "Answers at once with a job, before the workspaces are made. The location header says where to ask how far it is.",
@@ -583,7 +583,7 @@
         }
       }
     },
-    "/jobs/{id}": {
+    "/v1/jobs/{id}": {
       "get": {
         "summary": "See how far a job is",
         "description": "Ask again until status is finished or failed. Once a second is often enough.",
