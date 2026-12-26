@@ -19,6 +19,7 @@
     "db:migrate": "pnpm --filter @resoloop/db migrate",
     "db:seed": "pnpm --filter @resoloop/db seed",
     "lab:cancel": "pnpm --filter @resoloop/labs cancel",
+    "lab:crash": "pnpm --filter @resoloop/labs crash",
     "lab:streams": "pnpm --filter @resoloop/labs streams",
     "infra:start": "docker compose -f infra/compose.yaml up --detach --wait",
     "infra:stop": "docker compose -f infra/compose.yaml down"
