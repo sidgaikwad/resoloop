@@ -112,3 +112,9 @@ _Not answered yet._
 Why does FFmpeg get a program of its own, and not a thread inside the API?
 
 _Not answered yet._
+
+## Memory: `packages/labs/src/leak.ts`
+
+JavaScript cleans up by itself. Why were all 1,000 pictures still there?
+
+_Not answered yet._
