@@ -6,6 +6,7 @@ import { addDocs } from "./plugins/docs.ts";
 import { addErrorFormat, earlyErrors } from "./plugins/errors.ts";
 import { addJobs } from "./plugins/jobs.ts";
 import { addCleanStop } from "./plugins/stop.ts";
+import { addVersion } from "./plugins/versions.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { jobRoutes } from "./routes/jobs.ts";
 import { readyRoutes } from "./routes/ready.ts";
@@ -25,10 +26,12 @@ export async function buildApp({ databaseUrl, logger = true }: Options) {
   addJobs(app);
   await addDocs(app);
   addAllowLists(app);
+
+  // Servers and monitors ask these two, and they know nothing about versions.
   app.register(healthRoutes);
   app.register(readyRoutes);
-  app.register(workspaceRoutes);
-  app.register(jobRoutes);
+  // Everything that an app asks for has a version in front.
+  addVersion(app, "v1", [workspaceRoutes, jobRoutes]);
 
   return app;
 }
