@@ -632,10 +632,14 @@ look at the first window.
 <summary>What you should see</summary>
 
 ```
-Error: v1 cannot end on 2027-06-01. We promised 6 months of notice, counted from 2027-03-01.
+The API did not start. v1 cannot end on 2027-06-01. We promised 6 months of notice, counted from 2027-03-01.
+
+Failed running 'src/server.ts'. Waiting for file changes before restarting...
 ```
 
-The API refuses to start. The promise is not only written down, it is checked.
+The promise is not only written down, it is checked. The lines above these say where in the
+code it stopped. The second window cannot tell you any of this: the API is not running, so
+`curl` gets no answer at all.
 
 </details>
 
