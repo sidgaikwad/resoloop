@@ -1,30 +1,27 @@
 # What is new since the last tour
 
-One thing: the API now tells us when one request keeps everyone else waiting. It takes about 5
-minutes to see it.
+Two things: a program that shows how to move a big video without filling our memory, and a
+repaired connection to the database. It takes about 5 minutes to see the first one.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-Node runs our code on one thread. Waiting for the database is free, because the thread helps
-someone else meanwhile. Computing is not: everyone stands still until it is done.
+| Question                                           | Before                                                   | Now                                                     |
+| -------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
+| How will we send a 300 MB video to Instagram?      | We had not tried                                         | In small pieces, with `pipeline`. Lab 3 has the numbers |
+| The laptop slept while a transaction was starting  | One connection was forgotten, and the API could not stop | The connection is thrown away, and a new one is opened  |
+| A connection breaks in the middle of a transaction | The whole API could crash                                | Only that request fails                                 |
+| The API cannot start                               | The reason was in the middle of a long error             | The reason comes last                                   |
 
-| Question                                  | Before                           | Now                                             |
-| ----------------------------------------- | -------------------------------- | ----------------------------------------------- |
-| One request computes for 3 seconds        | Everyone waits, and nobody knows | Everyone still waits, and the log says how long |
-| One request waits 3 seconds for something | Nobody else notices              | The same                                        |
+**Added:** the folder `packages/labs`, for small programs you run to see something. They are no
+part of the product.
 
-The warning does not repair anything. It tells us where to look. [Lab 2](labs.md) has the two
-repairs, both measured.
+**Changed:** `client.ts` in `packages/db`, and `server.ts` in the API.
 
-**Added:** `blocked.ts` in the API, its tests, and lab 2.
-
-**Changed:** one line in `app.ts`.
-
-**Not changed:** the addresses, what the routes do, and the tables.
+**Not changed:** the addresses, what the routes do, and the tables. No page or route sends a video
+yet.
 
 ## See it
 
-Do [stop 11 of the tour](tour.md#stop-11-one-request-that-keeps-everyone-waiting). You add a
-request that computes for 3 seconds, and measure how long someone else waits.
+Do [stop 12 of the tour](tour.md#stop-12-a-video-that-is-bigger-than-it-looks).
