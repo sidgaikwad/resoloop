@@ -34,6 +34,9 @@ export function connectToDatabase(url: string, { longestQuery = 5000 } = {}) {
   // Never wait for another company inside a transaction, such as Instagram. It holds its
   // connection all that time, and when ten of them wait, nobody else can ask anything.
   //
+  // Never use SET, and never take a lock, outside a transaction. The next question may go over
+  // another connection, which still remembers someone else. See it: pnpm lab:bouncer
+  //
   // A transaction borrows one connection, from "begin" to "commit". Drizzle 0.45 forgets to
   // give it back when the answer to "begin" comes too late, for example because the laptop
   // was asleep. Then we have one less, and close() waits for it forever.
