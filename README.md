@@ -37,6 +37,7 @@ The steps are in the [Makefile](Makefile), if you want to see them or run them o
 | `pnpm format`      | Lays out all the code the same way                                   |
 | `pnpm db:generate` | Writes the SQL after you change a table. Add `--name what_it_does`   |
 | `pnpm db:migrate`  | Runs the SQL your database has not seen yet                          |
+| `pnpm db:pretend`  | Shows the pretend posts and views. It saves nothing                  |
 | `pnpm db:seed`     | Adds pretend data                                                    |
 | `pnpm api:client`  | Makes the website's client again after you change a route in the API |
 
@@ -52,6 +53,6 @@ The steps are in the [Makefile](Makefile), if you want to see them or run them o
 | `docs/`     | How it fits together, and why we chose what we chose     |
 
 Start with [how it fits together](docs/architecture.md). To see it work with your own eyes,
-take [the tour](docs/tour.md): seventeen stops, each with something to guess and a command to run.
+take [the tour](docs/tour.md): eighteen stops, each with something to guess and a command to run.
 If you took it before, [what is new](docs/whats-new.md) shows only what was added since.
 If you are an AI helper, read [AGENTS.md](AGENTS.md) first.
