@@ -32,6 +32,8 @@ const MAY_USE = {
   // itself, a file, so it needs none of our code.
   "api-client": [],
   web: ["core", "validators", "api-client"],
+  // Small programs to see something for yourself. They are no part of the product.
+  labs: [],
 };
 
 // Only the tests of a folder may import these, so the real app never loads test code.
