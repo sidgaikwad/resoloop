@@ -172,7 +172,7 @@ is doing. Killed without warning, it leaves nothing broken.
 
 **The hole we found, and closed the same day:** a request that was going on when the app was
 killed gets no answer, so the caller tries again. That used to make a second workspace. Now
-`POST /workspaces` needs an `Idempotency-Key`, and a retry with the same key gets the first
+`POST /v1/workspaces` needs an `Idempotency-Key`, and a retry with the same key gets the first
 answer. We killed a process halfway through and tried again: one workspace. Jobs will need
 the same care, because publishing a post twice must be impossible.
 
