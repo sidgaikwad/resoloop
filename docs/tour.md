@@ -1,12 +1,13 @@
 # The tour: see that it is really there
 
-Eight stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 30 minutes.
+Nine stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 35 minutes.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
 Nothing here can break anything. The tour adds a few workspaces to the database on your
-computer, and at the last two stops you change one line and put it back.
+computer, and at stops 7 and 8 you change one line and put it back. Stop 9 adds 2,000 more,
+and removes them again.
 
 When something new is built, it gets a stop here.
 
@@ -51,14 +52,16 @@ the left. In a narrow window, that list is behind the button with three lines.
 <details>
 <summary>What you should see</summary>
 
-Four:
+Six:
 
-| Entry                             | Address            |
-| --------------------------------- | ------------------ |
-| Is the API alive?                 | `GET /health`      |
-| Can the API do real work?         | `GET /ready`       |
-| Make a workspace                  | `POST /workspaces` |
-| List workspaces, the newest first | `GET /workspaces`  |
+| Entry                             | Address                    |
+| --------------------------------- | -------------------------- |
+| Is the API alive?                 | `GET /health`              |
+| Can the API do real work?         | `GET /ready`               |
+| Make a workspace                  | `POST /workspaces`         |
+| List workspaces, the newest first | `GET /workspaces`          |
+| Make many workspaces at once      | `POST /workspaces/imports` |
+| See how far a job is              | `GET /jobs/{id}`           |
 
 Nobody wrote this page. Each route says which shapes it takes and gives back, and the page is
 made from those shapes every time the API starts. A route that does not say what it sends
@@ -457,6 +460,102 @@ should say that nothing changed.
   `newWorkspaceSchema` is what may go in, `workspaceSchema` what may come out.
 - [`apps/api/src/plugins/allow-lists.ts`](../apps/api/src/plugins/allow-lists.ts):
   `addAllowLists` looks at every shape when the API starts.
+
+## Stop 9. Work that takes too long to wait for
+
+Making 1,000 workspaces takes a few seconds. A video will take minutes. So the API writes
+down what you want, and answers at once with a **job**: a ticket you use to ask how far it is.
+
+**Guess first.** You ask for 1,000 workspaces. What does the first answer say?
+
+**Run it.** The last line asks for the ticket eight times, twice a second.
+
+```bash
+ANSWER=$(curl -s -X POST http://localhost:4000/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Client \(.)"]}')"); echo "$ANSWER"
+JOB=$(echo "$ANSWER" | jq -r .id)
+for i in {1..8}; do curl -s http://localhost:4000/jobs/$JOB; echo; sleep 0.5; done
+```
+
+<details>
+<summary>What you should see</summary>
+
+The numbers in the middle differ each time.
+
+```
+{"id":"01a2b09a-9aeb-790c-8fff-da7cbb5611c4","status":"waiting","done":0,"total":1000}
+{"id":"01a2b09a-9aeb-790c-8fff-da7cbb5611c4","status":"working","done":4,"total":1000}
+{"id":"01a2b09a-9aeb-790c-8fff-da7cbb5611c4","status":"working","done":198,"total":1000}
+...
+{"id":"01a2b09a-9aeb-790c-8fff-da7cbb5611c4","status":"finished","done":1000,"total":1000}
+```
+
+The first answer came before any workspace was made. That is what `202` means: accepted, and
+not done yet. A page can draw a progress bar from `done` and `total`.
+
+</details>
+
+**Guess first.** The power goes out in the middle of the work. What happens to the job?
+
+- **a.** It is lost, and you have to ask again.
+- **b.** It starts from the beginning, so some workspaces are made twice.
+- **c.** It goes on where it was.
+
+**Do it.** This starts a second import, and one second later it kills the API, with no time to
+clean up. Then it asks Postgres what is left.
+
+```bash
+JOB=$(curl -s -X POST http://localhost:4000/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Guest \(.)"]}')" | jq -r .id)
+sleep 1; kill -9 $(lsof -ti tcp:4000 -sTCP:LISTEN)
+curl -s http://localhost:4000/jobs/$JOB || echo "The API is dead."
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select status, done, total from jobs order by id desc limit 1"
+```
+
+Now bring it back. The first window waits for a file to change, and `touch` makes it look as
+if one did.
+
+```bash
+touch apps/api/src/server.ts; sleep 4; curl -s http://localhost:4000/jobs/$JOB; echo
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select count(*), count(distinct name) from workspaces where name like 'Guest %'"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+The API is dead.
+ status  | done | total
+---------+------+-------
+ working |  360 |  1000
+(1 row)
+```
+
+```
+{"id":"01a2b09a-ab65-77b3-804d-f76597960524","status":"finished","done":1000,"total":1000}
+ count | count
+-------+-------
+  1000 |  1000
+(1 row)
+```
+
+It is **c**. Your number in the middle will be different. At the end there are 1,000 workspaces
+with 1,000 different names, so nothing was lost and nothing was made twice. Each workspace and
+the note "this one is done" are saved together, or not at all.
+
+</details>
+
+**Clean up.** This removes the workspaces of this stop, and no others.
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "delete from workspaces where name like 'Client %' or name like 'Guest %'"
+```
+
+**Where it is written.**
+
+- [`packages/jobs/src/index.ts`](../packages/jobs/src/index.ts): `start` writes a job down,
+  `doNextStep` does one item of it, `find` says how far it is.
+- [`apps/api/src/plugins/jobs.ts`](../apps/api/src/plugins/jobs.ts): `addJobs` keeps doing the
+  next step while the API answers.
+- [`apps/api/src/work.ts`](../apps/api/src/work.ts): what to do for each kind of job.
 
 ## When you are done
 
