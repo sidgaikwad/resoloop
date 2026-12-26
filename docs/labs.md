@@ -55,7 +55,7 @@ milliseconds gets breaks, or its own thread, or its own program. When we forget,
 **The question:** we take a 300 MB video from storage and send it to Instagram. Storage is fast,
 Instagram is slow. How much memory do we need, for one person and for ten?
 
-See it yourself. It takes about 15 seconds, and needs 1.5 GB of free memory for a moment:
+See it yourself. It takes about 20 seconds, and needs 1.5 GB of free memory for a moment:
 
 ```bash
 pnpm lab:streams
@@ -68,8 +68,12 @@ pnpm lab:streams
 | A stream, and nobody waits when Instagram is full | 380 MB     |                        |
 | A stream with `pipeline`, which waits             | 118 MB     | **150 MB**             |
 
-The numbers change a little each time, and the order does not. We measured the same with a real
-file in our own storage, RustFS.
+The numbers change each time, and the two in the middle can swap places. `pipeline` always needs
+the least. We measured the same with a real file in our own storage, RustFS.
+
+When your computer is short of memory, the first number looks much smaller, and the run takes
+longer. The system then moves a part of the video to the disk, and we only count what is in
+memory. We saw 484 MB instead of 1,314 that way.
 
 **What it means:**
 
