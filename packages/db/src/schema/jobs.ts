@@ -34,7 +34,7 @@ export const jobs = pgTable(
     done: integer("done").notNull().default(0),
 
     status: text("status", {
-      enum: ["waiting", "working", "finished", "failed"],
+      enum: ["waiting", "working", "finished", "failed", "cancelled"],
     })
       .notNull()
       .default("waiting"),
@@ -46,7 +46,7 @@ export const jobs = pgTable(
   (table) => [
     check(
       "jobs_status_known",
-      sql`${table.status} in ('waiting', 'working', 'finished', 'failed')`,
+      sql`${table.status} in ('waiting', 'working', 'finished', 'failed', 'cancelled')`,
     ),
     check("jobs_done_fits", sql`${table.done} between 0 and ${table.total}`),
     // A short list of only the jobs that still need work. Finding the next one stays
