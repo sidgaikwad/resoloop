@@ -130,3 +130,9 @@ _Not answered yet._
 Person 42 said who they are. Why did they get someone else's posts, and what does `begin` change?
 
 _Not answered yet._
+
+## Pretend data: `packages/db/src/pretend.ts`
+
+A test says "post 17 is the best". Why would it fail with `Math.random()`, although our code is right?
+
+_Not answered yet._
