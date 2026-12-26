@@ -82,3 +82,45 @@ After about 10 connections, the two cancel out.
 
 **What we use.** 10 for each copy of our API, in [`client.ts`](../packages/db/src/client.ts). Try it
 with `pnpm lab:pool`. Why ten is in [decision 12](decisions/0012-ten-connections.md).
+
+## 4. The transaction: everybody gets their own posts
+
+A transaction is a few questions that belong together, from `begin` to `commit`. Until `commit`,
+PgBouncer leaves us the same connection, and nobody else can use it.
+
+**In one sentence.** 1,000 people share a few connections. Each one says their workspace and asks
+for their posts inside one transaction. It takes almost the same time, and everybody gets only
+their own posts.
+
+**Example.** You are in workspace 7. There are two connections, A and B, and B still remembers
+workspace 17.
+
+| Step                  | Without a transaction            | In a transaction                       |
+| --------------------- | -------------------------------- | -------------------------------------- |
+| "I am in workspace 7" | A remembers 7, and is taken back | A remembers 7, and stays with you      |
+| "Show my posts"       | B answers, with the posts of 17  | A answers, with the posts of 7         |
+| At the end            | A still remembers 7              | A forgets it, and goes to the next one |
+
+**What it costs.** 1,000 people, through PgBouncer, with a question that takes a few milliseconds:
+
+| Connections | In a transaction? | Ready after | Got their own posts |
+| ----------- | ----------------- | ----------- | ------------------- |
+| 10          | No                | 0.63 s      | About 80            |
+| 10          | Yes               | 0.68 s      | 1,000               |
+| 50          | No                | 0.57 s      | About 7             |
+| 50          | Yes               | 0.62 s      | 1,000               |
+
+`begin` and `commit` are two extra short messages. With tiny questions you notice them more: 0.18 s
+instead of 0.09 s.
+
+**Two kinds of switching.** With 50 connections and 10 processor cores, the computer pauses one
+connection and works on another, thousands of times in a second. That mixes nobody up, because each
+connection is a program with its own memory. It goes on where it stopped, and still remembers 7.
+PgBouncer is different: it changes which connection you talk to. The transaction protects us from
+that.
+
+**When a connection breaks halfway,** we get an error, and Postgres undoes what was not finished.
+We saved a row, stopped the connection before `commit`, and found 0 rows.
+
+Try it with `pnpm lab:bouncer`. The rule for our code is in
+[decision 13](decisions/0013-pgbouncer-lends-for-one-transaction.md).
