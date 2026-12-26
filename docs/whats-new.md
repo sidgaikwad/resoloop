@@ -1,27 +1,26 @@
 # What is new since the last tour
 
-Two things: a program that shows how to move a big video without filling our memory, and a
-repaired connection to the database. It takes about 5 minutes to see the first one.
+One thing: work can be stopped halfway. It takes about 5 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                                           | Before                                                   | Now                                                     |
-| -------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------- |
-| How will we send a 300 MB video to Instagram?      | We had not tried                                         | In small pieces, with `pipeline`. Lab 3 has the numbers |
-| The laptop slept while a transaction was starting  | One connection was forgotten, and the API could not stop | The connection is thrown away, and a new one is opened  |
-| A connection breaks in the middle of a transaction | The whole API could crash                                | Only that request fails                                 |
-| The API cannot start                               | The reason was in the middle of a long error             | The reason comes last                                   |
+| Question                                          | Before                      | Now                                                       |
+| ------------------------------------------------- | --------------------------- | --------------------------------------------------------- |
+| You import 1,000 clients and see a mistake at 50  | The other 950 were made too | `POST /v1/jobs/{id}/cancel` stops it. What was made stays |
+| You cancel when the job is already finished       | You could not cancel        | Nothing changes, and the answer still says `finished`     |
+| You close the page during an import               | It goes on                  | It still goes on. Only a real cancel stops it             |
+| A customer leaves while we send a video elsewhere | We had not tried            | Lab 4 shows it: without a signal, all 300 MB still go out |
 
-**Added:** the folder `packages/labs`, for small programs you run to see something. They are no
-part of the product.
+**Added:** one address, one status for a job (`cancelled`), and lab 4.
 
-**Changed:** `client.ts` in `packages/db`, and `server.ts` in the API.
+**Changed:** the `jobs` table accepts the new status. If you use `make`, it does that for you. If
+not, run `pnpm db:migrate` once.
 
-**Not changed:** the addresses, what the routes do, and the tables. No page or route sends a video
-yet.
+**Not changed:** the other addresses. No page has a Cancel button yet, and no route sends a video
+yet. When one does, it gets the signal from lab 4.
 
 ## See it
 
-Do [stop 12 of the tour](tour.md#stop-12-a-video-that-is-bigger-than-it-looks).
+Do [stop 13 of the tour](tour.md#stop-13-stop-something-halfway).
