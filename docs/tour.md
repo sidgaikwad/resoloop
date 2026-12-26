@@ -1,13 +1,13 @@
 # The tour: see that it is really there
 
-Twelve stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 50 minutes.
+Thirteen stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 55 minutes.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
 Nothing here can break anything. The tour adds a few workspaces to the database on your
-computer, and at stops 7, 8, 10 and 11 you change something and put it back. Stop 9 adds 2,000
-more, and removes them again.
+computer, and at stops 7, 8, 10 and 11 you change something and put it back. Stops 9 and 13
+add more, and remove them again.
 
 When something new is built, it gets a stop here.
 
@@ -53,7 +53,7 @@ lines.
 <details>
 <summary>What you should see</summary>
 
-Six:
+Seven:
 
 | Entry                             | Address                       |
 | --------------------------------- | ----------------------------- |
@@ -63,6 +63,7 @@ Six:
 | List workspaces, the newest first | `GET /v1/workspaces`          |
 | Make many workspaces at once      | `POST /v1/workspaces/imports` |
 | See how far a job is              | `GET /v1/jobs/{id}`           |
+| Stop a job                        | `POST /v1/jobs/{id}/cancel`   |
 
 Nobody wrote this page. Each route says which shapes it takes and gives back, and the page is
 made from those shapes every time the API starts. A route that does not say what it sends
@@ -765,6 +766,80 @@ a copy of all of it.
 - [`packages/labs/src/streams.ts`](../packages/labs/src/streams.ts): the four ways, next to each
   other.
 - [Lab 3](labs.md#3-a-video-that-is-bigger-than-it-looks): why each one costs what it costs.
+
+## Stop 13. Stop something halfway
+
+People change their mind while we are working. If we do not stop, we keep using internet,
+computer time and money for something nobody wants.
+
+**Guess first.** Our server is sending Priya's 300 MB video to YouTube. At 100 MB, Priya closes
+the tab. Does our server stop, or does it carry on?
+
+**Run it.** It takes about 5 seconds. YouTube and Priya are pretend ones on your computer.
+
+```bash
+pnpm lab:cancel
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+A video of 300 MB. The customer leaves at 100 MB:
+
+  nobody listens            YouTube got 300 MB
+  the work gets a signal    YouTube got 102 MB
+```
+
+It carries on. Node does tell us that Priya left, but our code has to listen. An **abort signal**
+is how: a "stop now" message that we give to the work when it starts.
+
+</details>
+
+**Guess first.** You import 1,000 workspaces, and cancel after one second. What happens to the
+ones that are made already?
+
+**Run it.** The last line asks again two seconds later, to see whether it really stopped.
+
+```bash
+JOB=$(curl -s -X POST http://localhost:4000/v1/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Oops \(.)"]}')" | jq -r .id)
+sleep 1; curl -s -X POST http://localhost:4000/v1/jobs/$JOB/cancel; echo
+sleep 2; curl -s http://localhost:4000/v1/jobs/$JOB; echo
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select count(*) from workspaces where name like 'Oops %'"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+{"id":"01a2b2c0-62a6-711f-96c9-4075ea8af784","status":"cancelled","done":398,"total":1000}
+{"id":"01a2b2c0-62a6-711f-96c9-4075ea8af784","status":"cancelled","done":398,"total":1000}
+ count
+-------
+   398
+(1 row)
+```
+
+Your number will be different, and it is the same three times. What was made stays, and nothing
+comes after it. An item that is busy when you cancel is finished first, so there is never half a
+workspace.
+
+Closing the page does not stop an import. You may just want to come back later and find it done.
+
+</details>
+
+**Clean up.** This removes the workspaces of this stop, and no others.
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "delete from workspaces where name like 'Oops %'"
+```
+
+**Where it is written.**
+
+- [`packages/labs/src/cancel.ts`](../packages/labs/src/cancel.ts): the two ways to send a video.
+- [`packages/jobs/src/index.ts`](../packages/jobs/src/index.ts): `cancel` stops a job between two
+  items.
+- [Lab 4](labs.md#4-the-customer-leaves-and-the-work-goes-on): who should be able to stop what.
 
 ## When you are done
 
