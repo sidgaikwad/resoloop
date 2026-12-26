@@ -10,7 +10,7 @@ This page is written again after each round of building. [The tour](tour.md) kee
 | Question                       | Answer                                                            |
 | ------------------------------ | ----------------------------------------------------------------- |
 | What is a pool?                | A few open lines to the database, which all requests share        |
-| How many do we have?           | 10. With 80, 1,000 people were ready at almost the same moment    |
+| How many do we have?           | 10. With 50, 1,000 people were ready at almost the same moment    |
 | Why not one for each person?   | They would only take turns on the cores of one computer           |
 | Where does 100 come from?      | It is the number Postgres comes with. We can raise it             |
 | What if somebody holds a line? | When all ten are held, the next one gets an error after 5 seconds |
