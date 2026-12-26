@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Seventeen stops through what is built today. At each stop you guess, run one command, and see
+Eighteen stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1042,6 +1042,58 @@ Lending a connection for so short a time is called **transaction mode**.
 - [`packages/labs/src/bouncer.ts`](../packages/labs/src/bouncer.ts): `separately` and
   `inOneTransaction`, next to each other.
 - [Decision 13](decisions/0013-pgbouncer-lends-for-one-transaction.md): why we use it anyway.
+
+## Stop 18. Views that we invented
+
+Instagram is not connected yet, so there are no real posts and no views. A small program invents
+them: one creator, 90 posts in 90 days, and the views of every post counted once a day.
+
+**Guess first.** Run it twice. Is the same post the best one both times?
+
+**Run it.** It takes about a second. It only shows the numbers, and saves nothing.
+
+```bash
+pnpm db:pretend
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+90 posts, 4095 counts. The best five:
+
+  post 17    14123 views
+  post 12    10864 views
+  post 44     9101 views
+  post 75     6929 views
+  post 41     6880 views
+```
+
+The same both times, on every computer. The first post was counted 90 times and the last one once,
+and all of them together make 4,095.
+
+That matters for our tests. Each test starts with a new, empty database, so it puts in some posts
+first. Then it can say "the page must show post 17". We tried a small one 1,000 times, with 3 posts:
+
+| The test says "post 2 is the best" | It passed       |
+| ---------------------------------- | --------------- |
+| The same views each time           | 1,000 times     |
+| New views each time                | about 340 times |
+
+Our code was right every time. With new views, the test still said "wrong" two times out of three.
+
+</details>
+
+A test that fails now and then, although the code is right, is called a **flaky test**. The program
+that fills an empty database is called a **seed**.
+
+**Where it is written.**
+
+- [`packages/db/src/pretend.ts`](../packages/db/src/pretend.ts): the posts, and the numbers that are
+  the same every time.
+- [`packages/db/src/seed.ts`](../packages/db/src/seed.ts): the program that saves pretend data. It
+  refuses every database that is not on your own computer. It does not save the posts yet, because
+  their tables do not exist.
 
 ## When you are done
 
