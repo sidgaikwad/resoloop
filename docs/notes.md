@@ -46,3 +46,39 @@ That is in [the list of shortcuts](debt.md).
 page's part goes into one shared function that every form uses. In React that is called a hook,
 and we will write it with our first form. The API's part is shared already: it is `doOnce` in
 [`packages/idempotency`](../packages/idempotency/src/index.ts).
+
+## 3. The connection pool: a few open lines that everybody shares
+
+A connection is an open line from our API to Postgres. A pool is a few of those lines, kept open
+and shared by all requests. Who finds no free one waits in line.
+
+**Count them like money in a bank.** Postgres comes with 100 connections, for everybody together.
+PgBouncer has 20 of them, and two other open sessions have one each. So 78 are left. Our lab takes
+50, and 28 stay free. When the lab took 80, it was 102 in all, and Postgres said
+`sorry, too many clients already`.
+
+**Example.** 1,000 people open their results page at the same moment. Each one asks one question.
+
+```
+people ÷ connections × time for one question = when everybody has the page
+```
+
+| Connections | Questions for each one | Time for one question | By the formula | Measured |
+| ----------- | ---------------------- | --------------------- | -------------- | -------- |
+| 1           | 1,000                  | 4 ms                  | 4.0 s          | 3.6 s    |
+| 10          | 100                    | 5 ms                  | 0.5 s          | 0.5 s    |
+| 20          | 50                     | 9 ms                  | 0.45 s         | 0.5 s    |
+| 50          | 20                     | 21 ms                 | 0.42 s         | 0.4 s    |
+
+The first line is a bit off because the real time is about 3.6 ms, and the lab rounds it to 4.
+
+**Do not multiply by the 50.** The 50 connections work at the same time, so they share the 1,000
+questions. Each one gets 20, and 20 × 21 ms is 420 ms.
+
+**Why one question gets slower.** This computer has 10 processor cores, and a core works on one
+question at a time. With 50 connections, each core has 5 questions that take turns. 5 × 4 ms is
+20 ms, and we measured 21. So each connection has fewer questions, but each question takes longer.
+After about 10 connections, the two cancel out.
+
+**What we use.** 10 for each copy of our API, in [`client.ts`](../packages/db/src/client.ts). Try it
+with `pnpm lab:pool`. Why ten is in [decision 12](decisions/0012-ten-connections.md).
