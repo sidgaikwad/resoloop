@@ -273,7 +273,7 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            status: "waiting" | "working" | "finished" | "failed";
+                            status: "waiting" | "working" | "finished" | "failed" | "cancelled";
                             done: number;
                             total: number;
                         };
@@ -332,7 +332,7 @@ export interface paths {
         };
         /**
          * See how far a job is
-         * @description Ask again until status is finished or failed. Once a second is often enough.
+         * @description Ask again until status is finished, failed or cancelled. Once a second is often enough.
          */
         get: {
             parameters: {
@@ -355,7 +355,7 @@ export interface paths {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            status: "waiting" | "working" | "finished" | "failed";
+                            status: "waiting" | "working" | "finished" | "failed" | "cancelled";
                             done: number;
                             total: number;
                         };
@@ -401,6 +401,90 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/jobs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a job
+         * @description What is done already stays. Look at status in the answer: it is cancelled, or still finished or failed when the job was over before you asked.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "waiting" | "working" | "finished" | "failed" | "cancelled";
+                            done: number;
+                            total: number;
+                        };
+                    };
+                };
+                /** @description What went wrong */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            fields?: {
+                                field: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description What went wrong */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            fields?: {
+                                field: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
