@@ -118,3 +118,9 @@ _Not answered yet._
 JavaScript cleans up by itself. Why were all 1,000 pictures still there?
 
 _Not answered yet._
+
+## Connections: `packages/db/src/client.ts`
+
+Why do 80 connections not give 1,000 people their page much sooner than 10?
+
+_Not answered yet._
