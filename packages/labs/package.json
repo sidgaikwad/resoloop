@@ -6,16 +6,20 @@
     "cancel": "node src/cancel.ts",
     "crash": "node src/crash.ts",
     "leak": "node --disable-warning=ExperimentalWarning src/leak.ts",
+    "pool": "node src/pool.ts",
     "streams": "node src/streams.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@resoloop/env": "workspace:*",
     "@resoloop/eslint-config": "workspace:*",
     "@resoloop/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
     "@typescript/native": "catalog:",
     "eslint": "catalog:",
+    "pg": "^8.23.1",
     "typescript": "catalog:"
   }
 }
