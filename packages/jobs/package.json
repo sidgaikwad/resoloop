@@ -1,0 +1,28 @@
+{
+  "name": "@resoloop/jobs",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@resoloop/eslint-config": "workspace:*",
+    "@resoloop/test-kit": "workspace:*",
+    "@resoloop/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@resoloop/core": "workspace:*",
+    "@resoloop/db": "workspace:*",
+    "drizzle-orm": "catalog:"
+  }
+}
