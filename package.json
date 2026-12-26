@@ -18,6 +18,7 @@
     "db:generate": "pnpm --filter @resoloop/db generate",
     "db:migrate": "pnpm --filter @resoloop/db migrate",
     "db:seed": "pnpm --filter @resoloop/db seed",
+    "lab:bouncer": "pnpm --filter @resoloop/labs bouncer",
     "lab:cancel": "pnpm --filter @resoloop/labs cancel",
     "lab:crash": "pnpm --filter @resoloop/labs crash",
     "lab:leak": "pnpm --filter @resoloop/labs leak",
