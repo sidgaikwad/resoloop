@@ -39,7 +39,10 @@ export async function createTestDatabase() {
 }
 
 async function runOnServer(url: string, command: string) {
-  const { db, close } = connectToDatabase(url);
+  // No time limit of our own. Before Postgres removes a database, it writes everything it
+  // has to the disk. That takes a second, and longer than 5 when all tests run at once.
+  // Vitest has a limit already: 10 seconds to clean up.
+  const { db, close } = connectToDatabase(url, { longestQuery: 0 });
   try {
     await db.execute(sql.raw(command));
   } catch (cause) {
