@@ -94,3 +94,9 @@ _Not answered yet._
 Ana's request takes 3 seconds. When does Ben notice, and when does he not?
 
 _Not answered yet._
+
+## Big files: `packages/labs/src/streams.ts`
+
+Both use small pieces. Why does one need 380 MB of memory, and the other 118?
+
+_Not answered yet._
