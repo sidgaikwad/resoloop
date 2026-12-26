@@ -4,11 +4,12 @@ import { z } from "zod";
 // You ask for the job again to see how far it is.
 export const jobSchema = z.object({
   id: z.uuid(),
-  // waiting   nobody has started on it yet
-  // working   some items are done
-  // finished  all of them are
-  // failed    it stopped at an item. What was done before that one stays
-  status: z.enum(["waiting", "working", "finished", "failed"]),
+  // waiting    nobody has started on it yet
+  // working    some items are done
+  // finished   all of them are
+  // failed     it stopped at an item. What was done before that one stays
+  // cancelled  someone stopped it. What was done before that stays
+  status: z.enum(["waiting", "working", "finished", "failed", "cancelled"]),
   // "12 of 200", for a progress bar.
   done: z.int(),
   total: z.int(),
