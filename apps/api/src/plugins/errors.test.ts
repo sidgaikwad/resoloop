@@ -20,7 +20,7 @@ async function sendRaw(text: string) {
 }
 
 const post = (type: string, body: string, length = body.length) =>
-  `POST /workspaces HTTP/1.1\r\nHost: a\r\nConnection: close\r\nContent-Type: ${type}\r\nContent-Length: ${length}\r\n\r\n${body}`;
+  `POST /v1/workspaces HTTP/1.1\r\nHost: a\r\nConnection: close\r\nContent-Type: ${type}\r\nContent-Length: ${length}\r\n\r\n${body}`;
 const get = (path: string, more = "") =>
   `GET ${path} HTTP/1.1\r\nHost: a\r\nConnection: close\r\n${more}\r\n`;
 
