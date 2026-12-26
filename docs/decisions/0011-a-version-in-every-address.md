@@ -28,6 +28,10 @@ wrong, and its users see it first.
 | A looser rule, such as a longer name    | A stricter rule, such as a shorter name                 |
 | Other words in the `title` of a problem | Another `type` for the same problem                     |
 
+A new value in a list we already had is in between, such as a job that can now be `cancelled`. An
+app that only knows the old values may not know what to do. We added that one while nobody
+outside used `/v1`. Next time, treat it as a change that needs a new version.
+
 **How it works here:**
 
 - `addVersion` in `apps/api/src/plugins/versions.ts` puts a group of routes under `/v1`.
