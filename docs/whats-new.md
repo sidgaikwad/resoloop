@@ -1,25 +1,25 @@
 # What is new since the last tour
 
-One thing: we know how many lines our API should keep open to the database, and why it is ten.
-It takes about 5 minutes to see it.
+One thing: we know what can go wrong when PgBouncer lends out connections, and the rule that prevents
+it. It takes about 5 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                       | Answer                                                            |
-| ------------------------------ | ----------------------------------------------------------------- |
-| What is a pool?                | A few open lines to the database, which all requests share        |
-| How many do we have?           | 10. With 50, 1,000 people were ready at almost the same moment    |
-| Why not one for each person?   | They would only take turns on the cores of one computer           |
-| Where does 100 come from?      | It is the number Postgres comes with. We can raise it             |
-| What if somebody holds a line? | When all ten are held, the next one gets an error after 5 seconds |
+| Question                         | Answer                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| What goes wrong?                 | 927 of 1,000 people got a stranger's posts, and nothing gave an error     |
+| Why?                             | Postgres remembers who you are on the connection, and we got another one  |
+| What is the rule?                | What belongs together goes between `begin` and `commit`                   |
+| Is our API wrong today?          | No. It never says anything on a connection that the next question needs   |
+| Why not switch PgBouncer's mode? | Then 10 of 300 people got an error, because nobody gave a connection back |
 
-**Added:** lab 7, a test that the API never opens more than ten, and
-[decision 12](decisions/0012-ten-connections.md).
+**Added:** lab 8, [decision 13](decisions/0013-pgbouncer-lends-for-one-transaction.md), and one line on
+[the list of shortcuts](debt.md): nothing stops us yet from breaking the rule.
 
-**Not changed:** the API, the addresses and the tables. The number was already ten. Now we know why.
+**Not changed:** the API, the addresses and the tables. Two comments in the code warn about it now.
 
 ## See it
 
-Do [stop 16 of the tour](tour.md#stop-16-more-lines-to-the-database).
+Do [stop 17 of the tour](tour.md#stop-17-someone-elses-posts).
