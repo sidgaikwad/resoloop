@@ -17,6 +17,7 @@
     "api:client": "pnpm --filter api describe && pnpm --filter @resoloop/api-client routes",
     "db:generate": "pnpm --filter @resoloop/db generate",
     "db:migrate": "pnpm --filter @resoloop/db migrate",
+    "db:pretend": "pnpm --filter @resoloop/db pretend",
     "db:seed": "pnpm --filter @resoloop/db seed",
     "lab:bouncer": "pnpm --filter @resoloop/labs bouncer",
     "lab:cancel": "pnpm --filter @resoloop/labs cancel",
