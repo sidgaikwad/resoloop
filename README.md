@@ -53,4 +53,5 @@ The steps are in the [Makefile](Makefile), if you want to see them or run them o
 
 Start with [how it fits together](docs/architecture.md). To see it work with your own eyes,
 take [the tour](docs/tour.md): nine stops, each with something to guess and a command to run.
+If you took it before, [what is new](docs/whats-new.md) shows only what was added since.
 If you are an AI helper, read [AGENTS.md](AGENTS.md) first.
