@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import { addAllowLists } from "./plugins/allow-lists.ts";
+import { addBlockedWarning } from "./plugins/blocked.ts";
 import { addCacheRule } from "./plugins/cache.ts";
 import { addDatabase } from "./plugins/database.ts";
 import { addDocs } from "./plugins/docs.ts";
@@ -20,6 +21,7 @@ export async function buildApp({ databaseUrl, logger = true }: Options) {
   const app = Fastify({ logger, ...earlyErrors });
 
   addCleanStop(app);
+  addBlockedWarning(app);
   addErrorFormat(app);
   addCacheRule(app);
   addDatabase(app, databaseUrl);
