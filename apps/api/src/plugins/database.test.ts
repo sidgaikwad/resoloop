@@ -47,6 +47,23 @@ test("the last request gets its answer before the connection closes", async () =
   await expect(app.db.$count(workspaces)).rejects.toThrow();
 });
 
+test("fifty questions at once share at most ten connections", async () => {
+  const { db, close } = connectToDatabase(testDatabase.url);
+
+  // Each one stays busy for a moment, so they really need the connections at the same time.
+  const answers = await Promise.all(
+    Array.from({ length: 50 }, () =>
+      db.execute("select pg_backend_pid() as id, pg_sleep(0.01)"),
+    ),
+  );
+
+  // All fifty got here, so the ones that found no free connection waited and did not fail.
+  const used = new Set(answers.map(({ rows }) => rows[0]?.id));
+  expect(used.size).toBeGreaterThan(1);
+  expect(used.size).toBeLessThanOrEqual(10);
+  await close();
+});
+
 test("a question that takes too long fails, instead of waiting forever", async () => {
   const { db, close } = connectToDatabase(testDatabase.url, {
     longestQuery: 100,
