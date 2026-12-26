@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import type { JobId } from "@resoloop/core/ids";
 import type { Database } from "@resoloop/db/client";
 import { workspaces } from "@resoloop/db/schema/workspaces";
@@ -148,8 +149,62 @@ test("is finished at once when there is nothing to do", async () => {
   expect(await jobsOn(db).doNextStep(work)).toBeNull();
 });
 
+test("stops a cancelled job, keeps what was done, and goes on with the next", async () => {
+  const { id } = await jobsOn(db).start("save", items("A", "B", "C"));
+  const next = await jobsOn(db).start("save", items("D"));
+  await jobsOn(db).doNextStep(work);
+
+  const cancelled = { id, status: "cancelled", done: 1, total: 3 };
+  expect(await jobsOn(db).cancel(id)).toEqual(cancelled);
+  expect(await jobsOn(db).find(id)).toEqual(cancelled);
+
+  expect(await jobsOn(db).doNextStep(work)).toMatchObject({ id: next.id });
+  expect(await jobsOn(db).doNextStep(work)).toBeNull();
+  expect(await savedNames()).toEqual(["A", "D"]);
+});
+
+test("lets the item that is busy finish before it cancels", async () => {
+  const { id } = await jobsOn(db).start("save", items("A", "B"));
+  const busy = Promise.withResolvers<void>();
+  const goOn = Promise.withResolvers<void>();
+  const slow: Work = {
+    save: async (item, tx) => {
+      busy.resolve();
+      await goOn.promise;
+      return save(item, tx);
+    },
+  };
+
+  const step = jobsOn(db).doNextStep(slow);
+  await busy.promise;
+  const cancelling = jobsOn(db).cancel(id);
+  // Long enough for Postgres to have the question, and to be waiting with it.
+  await setTimeout(100);
+  goOn.resolve();
+  await step;
+
+  expect(await cancelling).toMatchObject({ status: "cancelled", done: 1 });
+  expect(await savedNames()).toEqual(["A"]);
+});
+
+test("leaves a job that is over as it is, however often you cancel", async () => {
+  const finished = await jobsOn(db).start("save", items("A"));
+  await jobsOn(db).doNextStep(work);
+  const failed = await jobsOn(db).start("dance", items("B"));
+  await jobsOn(db).doNextStep(work);
+  const cancelled = await jobsOn(db).start("save", items("C"));
+  await jobsOn(db).cancel(cancelled.id);
+
+  const statusAfter = async (id: JobId) =>
+    (await jobsOn(db).cancel(id))?.status;
+  expect(await statusAfter(finished.id)).toBe("finished");
+  expect(await statusAfter(failed.id)).toBe("failed");
+  expect(await statusAfter(cancelled.id)).toBe("cancelled");
+});
+
 test("gives nothing for a job that does not exist", async () => {
   const id = "00000000-0000-4000-8000-000000000001" as JobId;
 
   expect(await jobsOn(db).find(id)).toBeUndefined();
+  expect(await jobsOn(db).cancel(id)).toBeUndefined();
 });
