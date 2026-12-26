@@ -82,3 +82,9 @@ _Not answered yet._
 The API dies in the middle of a job. Why is no item lost, and none done twice?
 
 _Not answered yet._
+
+## Versions: `apps/api/src/plugins/versions.ts`
+
+Why is a renamed field worse than an error, and what does `/v1` do about it?
+
+_Not answered yet._
