@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import { workspaces } from "@resoloop/db/schema/workspaces";
 import { jobsOn } from "@resoloop/jobs";
 import { createTestDatabase } from "@resoloop/test-kit/database";
@@ -37,6 +38,8 @@ test("finds a job that nobody told it about", async () => {
   addDatabase(app, testDatabase.url);
   addJobs(app, { pause: 20 });
   await app.listen({ port: 0 });
+  // Let the look at the start pass first, because that one would find it too.
+  await setTimeout(100);
 
   const job = await writeDown("Quiet");
 
