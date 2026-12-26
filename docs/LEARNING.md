@@ -2,7 +2,7 @@
 
 Close the code, then answer in your own words. If you cannot, open it again: it is not finished.
 To see each of these work first, take [the tour](tour.md).
-Three ideas are written down in simple words in [the notes](notes.md).
+Four ideas are written down in simple words in [the notes](notes.md).
 Only the owner writes the answers here.
 
 ## Settings: `packages/env`
