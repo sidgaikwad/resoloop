@@ -38,7 +38,7 @@ test("sends the key as a header and the name as the body", async () => {
     Response.json({ id: KEY, name: "Acme" }, { status: 201 }),
   );
 
-  const { data } = await api.POST("/workspaces", {
+  const { data } = await api.POST("/v1/workspaces", {
     params: { header: { "idempotency-key": KEY } },
     body: { name: "Acme" },
   });
@@ -53,11 +53,11 @@ test("puts the page size and the bookmark in the address", async () => {
   const lastPage = { items: [], nextCursor: null };
   fetchFromApi.mockResolvedValue(Response.json(lastPage));
 
-  const { data } = await api.GET("/workspaces", {
+  const { data } = await api.GET("/v1/workspaces", {
     params: { query: { limit: 2, cursor: "abc" } },
   });
 
-  expect(sent().url).toBe("http://api.test/workspaces?limit=2&cursor=abc");
+  expect(sent().url).toBe("http://api.test/v1/workspaces?limit=2&cursor=abc");
   expect(data).toEqual(lastPage);
 });
 
@@ -69,7 +69,7 @@ test("hands back the API's problem when it says no", async () => {
   };
   fetchFromApi.mockResolvedValue(Response.json(problem, { status: 400 }));
 
-  const { data, error } = await api.POST("/workspaces", {
+  const { data, error } = await api.POST("/v1/workspaces", {
     params: { header: { "idempotency-key": KEY } },
     body: { name: "" },
   });
@@ -95,14 +95,14 @@ test("refuses what the API does not have, before anything runs", async () => {
   // @ts-expect-error There is no such path.
   await api.GET("/helth");
 
-  await api.POST("/workspaces", {
+  await api.POST("/v1/workspaces", {
     params: { header: { "idempotency-key": KEY } },
     // @ts-expect-error A new workspace has no field called "nam".
     body: { nam: "Acme" },
   });
 
   // @ts-expect-error The key is missing.
-  await api.POST("/workspaces", { body: { name: "Acme" } });
+  await api.POST("/v1/workspaces", { body: { name: "Acme" } });
 
   const { data } = await api.GET("/health");
   // @ts-expect-error The answer has no field called "title".
