@@ -1,7 +1,7 @@
 import type { JobId } from "@resoloop/core/ids";
 import type { Database } from "@resoloop/db/client";
 import { jobs } from "@resoloop/db/schema/jobs";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 // Some work is too long to wait for. So we write it down, answer at once with the id
 // of what we wrote, and do the work afterwards. The caller asks how far it is.
@@ -9,6 +9,7 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 //   const job = await jobsOn(db).start("import-workspaces", [{ name: "Acme" }]);
 //   await jobsOn(db).doNextStep(work);   // again and again, until it gives null
 //   await jobsOn(db).find(job.id);       // { status: "working", done: 12, total: 200 }
+//   await jobsOn(db).cancel(job.id);     // { status: "cancelled", done: 12, total: 200 }
 //
 // A job is a list of items, and one step does one item. A step and our note that it is
 // done are saved together, or not at all. So when the app dies in the middle, the job
@@ -16,6 +17,8 @@ import { asc, eq, inArray, sql } from "drizzle-orm";
 //
 // That holds while a step only touches our own database, and is short: a step keeps a
 // connection for as long as it takes. Making a video or publishing a post needs more.
+// So does cancelling one: a job stops between two items, and never inside one. An item
+// that takes minutes has to be told to stop, with a signal. Lab 4 shows how.
 
 // For each kind of job: what to do with one item.
 // Save everything through the db it is handed, because that one is the transaction.
@@ -36,8 +39,19 @@ const VISIBLE = {
   total: jobs.total,
 };
 
+// A job in one of these still has work to do, so it can still be cancelled.
+const UNFINISHED = ["waiting", "working"] as const;
+
 export function jobsOn(db: Database) {
+  // Gives undefined when there is no such job.
+  async function find(id: JobId) {
+    const [job] = await db.select(VISIBLE).from(jobs).where(eq(jobs.id, id));
+    return job;
+  }
+
   return {
+    find,
+
     async start(kind: string, items: object[]) {
       const [job] = await db
         .insert(jobs)
@@ -54,10 +68,19 @@ export function jobsOn(db: Database) {
       return job;
     },
 
+    // Stops a job, and keeps what was done before. Gives the job as it is now, so the
+    // caller sees when it was too late: then the status is still "finished" or "failed".
     // Gives undefined when there is no such job.
-    async find(id: JobId) {
-      const [job] = await db.select(VISIBLE).from(jobs).where(eq(jobs.id, id));
-      return job;
+    async cancel(id: JobId) {
+      // A step that is busy holds this row. Then Postgres waits here until the step is
+      // saved, and looks at the status again. So we never stop halfway through an item.
+      const [cancelled] = await db
+        .update(jobs)
+        .set({ status: "cancelled" })
+        .where(and(eq(jobs.id, id), inArray(jobs.status, UNFINISHED)))
+        .returning(VISIBLE);
+
+      return cancelled ?? find(id);
     },
 
     // Does one item of the oldest job that is not finished.
@@ -74,7 +97,7 @@ export function jobsOn(db: Database) {
             item: sql<unknown>`${jobs.items} -> ${jobs.done}`,
           })
           .from(jobs)
-          .where(inArray(jobs.status, ["waiting", "working"]))
+          .where(inArray(jobs.status, UNFINISHED))
           .orderBy(asc(jobs.id))
           .limit(1)
           // Hold this row until the step is saved. If a second copy of the app looks
