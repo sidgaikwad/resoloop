@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Sixteen stops through what is built today. At each stop you guess, run one command, and see
+Seventeen stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -992,6 +992,56 @@ An open line is a **connection**, and the ones we share are a **pool**.
 - [`packages/db/src/client.ts`](../packages/db/src/client.ts): the pool of the API, with `max: 10`.
 - [`packages/labs/src/pool.ts`](../packages/labs/src/pool.ts): the thousand people.
 - [Decision 12](decisions/0012-ten-connections.md): why ten, and where the limit of 100 comes from.
+
+## Stop 17. Someone else's posts
+
+1,000 people open their posts at the same moment. For each one, we send two questions: "I am in
+workspace 42", and then "show my posts". PgBouncer has a few connections for all of them, and lends
+one for each question.
+
+**Guess first.** Does person 42 get the posts of workspace 42?
+
+**Run it.** It takes about 2 seconds. It makes a database of its own and removes it at the end, so
+yours is not touched.
+
+```bash
+pnpm lab:bouncer
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+1000 people say who they are, and ask for "my posts":
+
+  straight to Postgres            1000 their own     0 someone else's     0 nothing
+  through PgBouncer                 66 their own   927 someone else's     7 nothing
+  the same, in one transaction    1000 their own     0 someone else's     0 nothing
+
+1000 people lock something, and unlock it again:
+
+  straight to Postgres               0 still locked after everybody left
+  through PgBouncer                864 still locked after everybody left
+  the same, in one transaction       0 still locked after everybody left
+```
+
+Your numbers in the two lines "through PgBouncer" will be different each time. The other lines stay
+the same.
+
+Postgres remembers "workspace 42" on the connection, and not for the person. The second question
+went over another connection, which remembered someone else. Between `begin` and `commit`, PgBouncer
+leaves us the same one.
+
+</details>
+
+Lending a connection for so short a time is called **transaction mode**.
+
+**Where it is written.**
+
+- [`infra/compose.yaml`](../infra/compose.yaml): the line `POOL_MODE: transaction`.
+- [`packages/labs/src/bouncer.ts`](../packages/labs/src/bouncer.ts): `separately` and
+  `inOneTransaction`, next to each other.
+- [Decision 13](decisions/0013-pgbouncer-lends-for-one-transaction.md): why we use it anyway.
 
 ## When you are done
 
