@@ -121,6 +121,6 @@ _Not answered yet._
 
 ## Connections: `packages/db/src/client.ts`
 
-Why do 80 connections not give 1,000 people their page much sooner than 10?
+Why do 50 connections not give 1,000 people their page much sooner than 10?
 
 _Not answered yet._
