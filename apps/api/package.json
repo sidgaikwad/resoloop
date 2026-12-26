@@ -29,6 +29,7 @@
     "@resoloop/db": "workspace:*",
     "@resoloop/env": "workspace:*",
     "@resoloop/idempotency": "workspace:*",
+    "@resoloop/jobs": "workspace:*",
     "@resoloop/validators": "workspace:*",
     "@resoloop/workspaces": "workspace:*",
     "@scalar/fastify-api-reference": "^1.89.0",
