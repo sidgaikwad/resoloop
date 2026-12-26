@@ -1,7 +1,7 @@
 # The tour: see that it is really there
 
-Eleven stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 45 minutes.
+Twelve stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 50 minutes.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
@@ -724,6 +724,46 @@ warning.
   when it rings late.
 - [Lab 2](labs.md#2-one-request-that-keeps-everyone-waiting): two ways to compute without making
   Ben wait.
+
+## Stop 12. A video that is bigger than it looks
+
+Later, we take a video from our storage and send it to Instagram. It passes through our memory,
+which everyone shares. When memory runs out, the API stops for all of them.
+
+**Guess first.** The video is 300 MB, and our code reads all of it before it sends it. How much
+memory does that need for one person? And if we pass it on in small pieces, for ten people at once?
+
+**Run it.** It takes about 15 seconds, and needs 1.5 GB of free memory for a moment. Storage and
+Instagram are pretend ones on your computer.
+
+```bash
+pnpm lab:streams
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+A video of 300 MB, from storage to Instagram:
+
+  the whole video first          1314 MB of memory
+  a stream, sent by fetch         404 MB of memory
+  a stream, and nobody waits      380 MB of memory
+  a stream, with pipeline         118 MB of memory
+  the same, ten people at once    150 MB of memory
+```
+
+Your numbers will be a little different, and the order will not. Ten people with `pipeline` need
+far less than one person without it. The second line is a trap: it is a stream, and `fetch` keeps
+a copy of all of it.
+
+</details>
+
+**Where it is written.**
+
+- [`packages/labs/src/streams.ts`](../packages/labs/src/streams.ts): the four ways, next to each
+  other.
+- [Lab 3](labs.md#3-a-video-that-is-bigger-than-it-looks): why each one costs what it costs.
 
 ## When you are done
 
