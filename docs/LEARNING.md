@@ -100,3 +100,9 @@ _Not answered yet._
 Both use small pieces. Why does one need 380 MB of memory, and the other 118?
 
 _Not answered yet._
+
+## Stopping: `packages/labs/src/cancel.ts`
+
+Someone closes the tab. When should our work stop, and when should it go on?
+
+_Not answered yet._
