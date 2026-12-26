@@ -1,9 +1,12 @@
 import type { WorkspaceId } from "@resoloop/core/ids";
 import { doOnce } from "@resoloop/idempotency";
+import { jobsOn } from "@resoloop/jobs";
 import { onceHeadersSchema } from "@resoloop/validators/api";
+import { jobSchema } from "@resoloop/validators/job";
 import { pageOf, pageQuerySchema } from "@resoloop/validators/page";
 import {
   newWorkspaceSchema,
+  workspaceImportSchema,
   workspaceSchema,
 } from "@resoloop/validators/workspace";
 import { workspacesOn } from "@resoloop/workspaces";
@@ -11,6 +14,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { makeCursor, readCursor } from "../cursor.ts";
 import { makeProblem, problemAnswer, sendProblem } from "../problems.ts";
+import type { JobKind } from "../work.ts";
 
 // A route does the web part only: check what came in, ask the folder of that topic
 // to do the work, and say how it went. It knows nothing about tables.
@@ -46,6 +50,45 @@ export async function workspaceRoutes(app: FastifyInstance) {
       if (result.value.repeated) reply.header("idempotent-replayed", "true");
       // 201 means "made", where 200 only means "fine".
       return reply.code(201).send(result.value.answer);
+    },
+  );
+
+  // A thousand workspaces take seconds to make, and that is too long to wait for. So we
+  // write down what was asked, and answer at once with a job: a ticket to ask with.
+  app.withTypeProvider<ZodTypeProvider>().post(
+    "/workspaces/imports",
+    {
+      schema: {
+        summary: "Make many workspaces at once",
+        description:
+          "Answers at once with a job, before the workspaces are made. " +
+          "The location header says where to ask how far it is.",
+        headers: onceHeadersSchema,
+        body: workspaceImportSchema,
+        response: { 202: jobSchema, 400: problemAnswer, 422: problemAnswer },
+      },
+    },
+    async (request, reply) => {
+      const key = request.headers["idempotency-key"];
+      const asked = { what: "import workspaces", body: request.body };
+
+      const kind: JobKind = "import-workspaces";
+      const items = request.body.names.map((name) => ({ name }));
+
+      // A click that arrives twice gets the same job, so the work is done once.
+      const result = await doOnce(app.db, key, asked, (db) =>
+        jobsOn(db).start(kind, items),
+      );
+
+      if (!result.ok) return sendProblem(reply, makeProblem("key-reused"));
+
+      // Only now, because the job can be found once doOnce has saved it.
+      app.lookForJobs();
+
+      if (result.value.repeated) reply.header("idempotent-replayed", "true");
+      const job = result.value.answer;
+      // 202 means "accepted": we will do it, and it is not done yet.
+      return reply.code(202).header("location", `/jobs/${job.id}`).send(job);
     },
   );
 
