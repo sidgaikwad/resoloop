@@ -1,4 +1,4 @@
-import { setTimeout } from "node:timers/promises";
+import { setImmediate, setTimeout } from "node:timers/promises";
 import { connectToDatabase } from "@resoloop/db/client";
 import { workspaces } from "@resoloop/db/schema/workspaces";
 import { createTestDatabase } from "@resoloop/test-kit/database";
@@ -53,5 +53,57 @@ test("a question that takes too long fails, instead of waiting forever", async (
   });
 
   await expect(db.execute("select pg_sleep(1)")).rejects.toThrow();
+  await close();
+});
+
+test("a transaction that starts too late gives its connection back", async () => {
+  const { db, close } = connectToDatabase(testDatabase.url, {
+    longestQuery: 100,
+  });
+  await db.$count(workspaces);
+
+  const transaction = db.transaction((tx) => tx.$count(workspaces));
+  const failed = expect(transaction).rejects.toThrow();
+  // Now "begin" is on its way. Postgres answers at once, but we are busy for longer than
+  // we are willing to wait, the same as a laptop that falls asleep at this moment.
+  await setImmediate();
+  const end = performance.now() + 150;
+  while (performance.now() < end);
+  await failed;
+
+  // The next one must not get the half-open transaction. What it saves would be lost.
+  await makeWorkspace(db);
+  expect(await testDatabase.db.$count(workspaces)).toBe(2);
+  // This waits for every connection that is lent out. If one was forgotten, it never ends.
+  await close();
+});
+
+test("a connection that breaks during a transaction does not stop the app", async () => {
+  const { db, close } = connectToDatabase(testDatabase.url);
+
+  const transaction = db.transaction(async (tx) => {
+    const { rows } = await tx.execute("select pg_backend_pid() as id");
+    await testDatabase.db.execute(
+      `select pg_terminate_backend(${String(rows[0]?.id)})`,
+    );
+    // Nobody asks anything when the bad news arrives.
+    await setTimeout(50);
+    return tx.$count(workspaces);
+  });
+
+  await expect(transaction).rejects.toThrow();
+  await expect(db.$count(workspaces)).resolves.toBeGreaterThan(0);
+  await close();
+});
+
+test("a transaction that goes well keeps its connection for the next one", async () => {
+  const { db, close } = connectToDatabase(testDatabase.url);
+  const whichConnection = () =>
+    db.transaction(async (tx) => {
+      const { rows } = await tx.execute("select pg_backend_pid() as id");
+      return rows[0]?.id;
+    });
+
+  expect(await whichConnection()).toBe(await whichConnection());
   await close();
 });
