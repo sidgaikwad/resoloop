@@ -31,6 +31,9 @@ export function connectToDatabase(url: string, { longestQuery = 5000 } = {}) {
 
   const db = drizzle({ client: pool });
 
+  // Never wait for another company inside a transaction, such as Instagram. It holds its
+  // connection all that time, and when ten of them wait, nobody else can ask anything.
+  //
   // A transaction borrows one connection, from "begin" to "commit". Drizzle 0.45 forgets to
   // give it back when the answer to "begin" comes too late, for example because the laptop
   // was asleep. Then we have one less, and close() waits for it forever.
