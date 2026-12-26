@@ -38,6 +38,9 @@ The slowest took 10 ms, where it was 4.
 - A step holds its row while it works, and a second copy of the API skips a row that is held.
 - The API looks for work when a route writes a job down, when it starts, and every 5 seconds.
 - An item that fails stops its job. What was done before it stays.
+- `POST /jobs/01a2.../cancel` stops a job between two items, and what was done stays too. Closing
+  the page does not stop it, because people come back later to find it done. (Added later the
+  same day.)
 - An import is checked before it starts, so one wrong name refuses the whole list.
 
 The first job is an import of workspaces, because workspaces are all we have. Importing old
@@ -49,7 +52,7 @@ posts, uploading videos and making them will use the same answer.
   lose the work, and nobody would know.
 - **Redis and BullMQ now.** That is the plan for posting and for videos, with more tries, speed
   limits and separate queues. An import needs none of that yet. The caller will not notice the
-  change, because the two addresses stay the same.
+  change, because the addresses stay the same.
 - **Pushing the progress to the browser.** That is nicer than asking again and again, and it
   comes with the first page that shows progress. Asking keeps working next to it.
 
