@@ -16,7 +16,7 @@ afterAll(async () => {
 function makeWorkspace(payload?: object, key: string | null = randomUUID()) {
   return app.inject({
     method: "POST",
-    url: "/workspaces",
+    url: "/v1/workspaces",
     headers: key ? { "idempotency-key": key } : {},
     ...(payload && { payload }),
   });
@@ -67,7 +67,7 @@ test("never lets you pick the id", async () => {
 
 test("sends the id and the name, and no other column of the table", async () => {
   const made = await makeWorkspace({ name: "Two fields" });
-  const list = await app.inject({ url: "/workspaces?limit=1" });
+  const list = await app.inject({ url: "/v1/workspaces?limit=1" });
 
   const [row] = await testDatabase.db.select().from(workspaces).limit(1);
   expect(Object.keys(row ?? {})).toContain("createdAt");
@@ -132,7 +132,7 @@ type Page = { items: Workspace[]; nextCursor: string | null };
 
 // One page of the list. "query" is what follows the address, such as "?limit=2".
 async function listWorkspaces(query = "") {
-  const response = await app.inject({ url: `/workspaces${query}` });
+  const response = await app.inject({ url: `/v1/workspaces${query}` });
   return { response, page: response.json<Page>() };
 }
 
