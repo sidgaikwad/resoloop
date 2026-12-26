@@ -9,7 +9,10 @@ const notReady = {
   status: 503,
 };
 
-test("is ready when the database answers", async () => {
+// It makes a database and removes it, which is slow when the disk is busy.
+const options = { timeout: 30_000 };
+
+test("is ready when the database answers", options, async () => {
   const testDatabase = await createTestDatabase();
   const app = await buildTestApp(testDatabase.url);
 
