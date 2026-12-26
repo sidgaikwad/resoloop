@@ -20,7 +20,38 @@ export function connectToDatabase(url: string, { longestQuery = 5000 } = {}) {
     console.error("Lost a database connection:", error.message);
   });
 
-  return { db: drizzle({ client: pool }), close: () => pool.end() };
+  // The pool only listens to connections that nobody is using. When a lent one breaks
+  // between two questions, Node would stop the whole app, because nobody heard it. Here
+  // we hear it and do nothing: the next question on that connection fails, and says why.
+  pool.on("connect", (connection) => {
+    connection.on("error", () => {});
+  });
+
+  const db = drizzle({ client: pool });
+
+  // A transaction borrows one connection, from "begin" to "commit". Drizzle 0.45 forgets to
+  // give it back when the answer to "begin" comes too late, for example because the laptop
+  // was asleep. Then we have one less, and close() waits for it forever.
+  //
+  // So we lend and take back ourselves. After an error we cannot know what the connection
+  // is still busy with, so we throw it away, and the pool opens a new one. Postgres undoes
+  // what was not finished. Drizzle 1.0 does this by itself, and then this can go.
+  db.transaction = async (work, config) => {
+    const connection = await pool.connect();
+    let failed = true;
+    try {
+      const answer = await drizzle({ client: connection }).transaction(
+        work,
+        config,
+      );
+      failed = false;
+      return answer;
+    } finally {
+      connection.release(failed);
+    }
+  };
+
+  return { db, close: () => pool.end() };
 }
 
 // Anything you can ask questions through: the pool above, or one transaction on it.
