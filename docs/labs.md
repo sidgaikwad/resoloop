@@ -1,7 +1,7 @@
 # Labs
 
 Small things we broke on purpose, to see what happens. Each one ran in a throwaway copy.
-Labs 3 to 6 are programs you can run yourself.
+Labs 3 to 7 are programs you can run yourself.
 
 ## 1. Using a package we never asked for
 
@@ -251,3 +251,53 @@ something leave it? Without an answer, keep a number, or write it in the databas
 to anybody. Git ignores them here.
 
 The code is in [`leak.ts`](../packages/labs/src/leak.ts).
+
+## 7. A thousand questions for one database
+
+**The question:** 1,000 people open their results page at the same moment, so 1,000 questions wait
+for the database. Do they get it sooner with 80 connections than with 10?
+
+A **connection** is an open line from our API to Postgres. We keep a few open and share them, and
+that is a **pool**. This line decides how many:
+
+```ts
+const pool = new Pool({ connectionString: url, max: 10 });
+```
+
+See it yourself. The database has to run, and it takes about 10 seconds:
+
+```bash
+pnpm lab:pool
+```
+
+| Connections | Everybody has the page after | One question takes |
+| ----------- | ---------------------------- | ------------------ |
+| 1           | 3.6 s                        | 4 ms               |
+| 2           | 2.0 s                        | 4 ms               |
+| 5           | 0.8 s                        | 4 ms               |
+| **10**      | **0.6 s**                    | **6 ms**           |
+| 20          | 0.5 s                        | 10 ms              |
+| 80          | 0.5 s                        | 39 ms              |
+
+**What it means:** this computer has 10 processor cores, so it works on about 10 questions at a
+time. With 80 connections, 80 questions start at once and take turns on those 10 cores. Each one
+takes longer, and everybody is ready at the same moment as before.
+
+```mermaid
+flowchart LR
+  people["1,000 questions"] --> line["Waiting in line,<br/>inside our API"]
+  line --> pool["10 connections"]
+  pool --> cores["Postgres,<br/>10 processor cores"]
+```
+
+The other 990 have to wait somewhere. In our API, waiting costs almost nothing. In Postgres, every
+one of them needs a program of its own, with its own memory.
+
+On a small server with 2 cores it was even clearer: 2 connections and 90 both took 1.8 seconds.
+
+**The rule:** the pool follows the cores of the database, and not the number of people. And never
+hold a connection while you wait for something slow, such as Instagram. When all ten are held,
+number 11 waits, and gets an error after 5 seconds.
+
+The code is in [`pool.ts`](../packages/labs/src/pool.ts), and why we chose ten is in
+[decision 12](decisions/0012-ten-connections.md).
