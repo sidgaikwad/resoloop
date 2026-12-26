@@ -1,6 +1,7 @@
 # Labs
 
 Small things we broke on purpose, to see what happens. Each one ran in a throwaway copy.
+Lab 3 is a program you can run yourself.
 
 ## 1. Using a package we never asked for
 
@@ -48,3 +49,38 @@ say otherwise, so nobody can send us the big one.
 **The rule:** waiting is free, computing is not. Work that computes for more than a few
 milliseconds gets breaks, or its own thread, or its own program. When we forget,
 [`blocked.ts`](../apps/api/src/plugins/blocked.ts) writes a warning in the log.
+
+## 3. A video that is bigger than it looks
+
+**The question:** we take a 300 MB video from storage and send it to Instagram. Storage is fast,
+Instagram is slow. How much memory do we need, for one person and for ten?
+
+See it yourself. It takes about 15 seconds, and needs 1.5 GB of free memory for a moment:
+
+```bash
+pnpm lab:streams
+```
+
+| How we move it                                    | One person | Ten people             |
+| ------------------------------------------------- | ---------- | ---------------------- |
+| The whole video first, then send it               | 1,314 MB   | about 13 GB, not tried |
+| A **stream**: small pieces, sent by `fetch`       | 404 MB     |                        |
+| A stream, and nobody waits when Instagram is full | 380 MB     |                        |
+| A stream with `pipeline`, which waits             | 118 MB     | **150 MB**             |
+
+The numbers change a little each time, and the order does not. We measured the same with a real
+file in our own storage, RustFS.
+
+**What it means:**
+
+- **The whole video costs more than its size.** It is copied on its way through, so 300 MB
+  became more than four times that.
+- **A stream alone is not enough.** Storage gives faster than Instagram takes. What is in between
+  has to wait somewhere, and that is our memory. **Backpressure** is Instagram's side saying "I am
+  full", and us listening. `pipeline` listens.
+- **`fetch` is a trap.** It takes a stream and still keeps a copy of all it sent, in case the other
+  side answers "send it to this address instead". Nothing warns you.
+
+**The rule:** a file moves through us with `pipeline`, and never as a whole. `fetch` is fine for
+receiving a big file, and for sending small ones. The code is in
+[`streams.ts`](../packages/labs/src/streams.ts).
