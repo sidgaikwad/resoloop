@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "cancel": "node src/cancel.ts",
+    "crash": "node src/crash.ts",
     "streams": "node src/streams.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
