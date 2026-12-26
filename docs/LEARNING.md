@@ -88,3 +88,9 @@ _Not answered yet._
 Why is a renamed field worse than an error, and what does `/v1` do about it?
 
 _Not answered yet._
+
+## One thread: `apps/api/src/plugins/blocked.ts`
+
+Ana's request takes 3 seconds. When does Ben notice, and when does he not?
+
+_Not answered yet._
