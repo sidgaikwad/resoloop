@@ -17,7 +17,7 @@ afterAll(async () => {
 function importWorkspaces(names: string[], key: string = randomUUID()) {
   return app.inject({
     method: "POST",
-    url: "/workspaces/imports",
+    url: "/v1/workspaces/imports",
     headers: { "idempotency-key": key },
     payload: { names },
   });
@@ -38,9 +38,9 @@ test("answers with a job, and then makes every workspace", async () => {
   expect(response.statusCode).toBe(202);
   const job = response.json<Job>();
   expect(job).toEqual({ id: job.id, status: "waiting", done: 0, total: 3 });
-  expect(response.headers.location).toBe(`/jobs/${job.id}`);
+  expect(response.headers.location).toBe(`/v1/jobs/${job.id}`);
 
-  expect(await waitUntilFinished(`/jobs/${job.id}`)).toEqual({
+  expect(await waitUntilFinished(`/v1/jobs/${job.id}`)).toEqual({
     id: job.id,
     status: "finished",
     done: 3,
@@ -64,7 +64,7 @@ test("starts one job when the same click arrives twice", async () => {
   expect(again.statusCode).toBe(202);
   expect(again.json()).toEqual(first.json());
   expect(again.headers["idempotent-replayed"]).toBe("true");
-  await waitUntilFinished(`/jobs/${first.json<Job>().id}`);
+  await waitUntilFinished(`/v1/jobs/${first.json<Job>().id}`);
   expect(await db.$count(workspaces)).toBe(before + 2);
 });
 
@@ -82,7 +82,7 @@ test("says which name is wrong, and starts nothing", async () => {
 });
 
 test("says so when there is no such job", async () => {
-  const response = await app.inject({ url: `/jobs/${randomUUID()}` });
+  const response = await app.inject({ url: `/v1/jobs/${randomUUID()}` });
 
   expect(response.statusCode).toBe(404);
   expect(response.json()).toMatchObject({
@@ -92,7 +92,7 @@ test("says so when there is no such job", async () => {
 });
 
 test("says so when the id is not an id", async () => {
-  const response = await app.inject({ url: "/jobs/12" });
+  const response = await app.inject({ url: "/v1/jobs/12" });
 
   expect(response.statusCode).toBe(400);
   expect(response.json()).toMatchObject({
