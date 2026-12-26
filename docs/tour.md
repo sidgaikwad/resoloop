@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Fifteen stops through what is built today. At each stop you guess, run one command, and see
+Sixteen stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -950,6 +950,48 @@ rm packages/labs/leak.heapsnapshot
 - [`packages/labs/src/leak.ts`](../packages/labs/src/leak.ts): the list, and the number.
 - [Lab 6](labs.md#6-a-thousand-pictures-that-never-leave): how we checked that our own API does not
   leak.
+
+## Stop 16. More lines to the database
+
+1,000 people open their results page at the same moment. Our API has 10 open lines to the
+database, and the people take turns. We could open 80.
+
+**Guess first.** Does everybody have the page much sooner with 80 than with 10?
+
+**Run it.** It takes about 10 seconds, and it uses the database that is already running. It only
+computes, and saves nothing.
+
+```bash
+pnpm lab:pool
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+1000 people open their results page. This computer has 10 processor cores:
+
+   1 connections   everybody has it after 3.6 s   one question takes   4 ms
+   2 connections   everybody has it after 2.0 s   one question takes   4 ms
+   5 connections   everybody has it after 0.8 s   one question takes   4 ms
+  10 connections   everybody has it after 0.6 s   one question takes   6 ms
+  20 connections   everybody has it after 0.5 s   one question takes  10 ms
+  80 connections   everybody has it after 0.5 s   one question takes  39 ms
+```
+
+Your seconds will be different. Up to about the number of cores, each line helps a lot. After that,
+the questions only take turns: the last column grows, and the time for everybody does not go down
+much.
+
+</details>
+
+An open line is a **connection**, and the ones we share are a **pool**.
+
+**Where it is written.**
+
+- [`packages/db/src/client.ts`](../packages/db/src/client.ts): the pool of the API, with `max: 10`.
+- [`packages/labs/src/pool.ts`](../packages/labs/src/pool.ts): the thousand people.
+- [Decision 12](decisions/0012-ten-connections.md): why ten, and where the limit of 100 comes from.
 
 ## When you are done
 
