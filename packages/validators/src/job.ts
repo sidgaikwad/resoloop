@@ -15,7 +15,7 @@ export const jobSchema = z.object({
 });
 export type Job = z.infer<typeof jobSchema>;
 
-// The id in the address of one job, /jobs/<id>.
+// The id in the address of one job, /v1/jobs/<id>.
 export const jobAddressSchema = z.object({
   id: z.uuid("This is not the id of a job."),
 });
