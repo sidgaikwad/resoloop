@@ -1,7 +1,7 @@
 # Labs
 
 Small things we broke on purpose, to see what happens. Each one ran in a throwaway copy.
-Labs 3 to 7 are programs you can run yourself.
+Labs 3 to 8 are programs you can run yourself.
 
 ## 1. Using a package we never asked for
 
@@ -305,3 +305,82 @@ number 11 waits, and gets an error after 5 seconds.
 
 The code is in [`pool.ts`](../packages/labs/src/pool.ts), and why we chose ten is in
 [decision 12](decisions/0012-ten-connections.md).
+
+## 8. Someone else's posts
+
+**The question:** 1,000 people open their posts at the same moment, each in a workspace of their
+own. For each one, our API sends two questions. Does person 42 get the posts of workspace 42?
+
+```sql
+SET app.workspace = '42';  -- 1. "I am in workspace 42"
+SELECT ...                 -- 2. "show my posts"
+```
+
+See it yourself. The database has to run, and it takes about 2 seconds. It makes a database of its
+own and removes it at the end:
+
+```bash
+pnpm lab:bouncer
+```
+
+| 1,000 people                 | Their own | Someone else's | Nothing |
+| ---------------------------- | --------- | -------------- | ------- |
+| Straight to Postgres         | 1,000     | 0              | 0       |
+| **Through PgBouncer**        | **66**    | **927**        | **7**   |
+| The same, in one transaction | 1,000     | 0              | 0       |
+
+There was no error. 927 people simply saw a stranger's posts.
+
+**What it means:** Postgres remembers "workspace 42" on the connection, and not for the person.
+PgBouncer takes the connection back after question 1. For question 2 it lends one that is free, and
+that one remembers whoever used it last.
+
+```mermaid
+sequenceDiagram
+  participant P as Person 42
+  participant B as PgBouncer
+  participant C7 as Connection 7
+  participant C12 as Connection 12
+  Note over C12: remembers 17, from before
+  P->>B: SET app.workspace = '42'
+  B->>C7: lends connection 7
+  Note over C7: remembers 42
+  P->>B: show my posts
+  B->>C12: lends connection 12
+  C12-->>P: the posts of workspace 17
+```
+
+The 7 people with nothing got a new connection, where nobody had said anything yet.
+
+**The repair** is to put both questions between `begin` and `commit`. That is a **transaction**, and
+PgBouncer leaves us the same connection until it ends:
+
+```sql
+BEGIN;
+SET LOCAL app.workspace = '42';
+SELECT ...
+COMMIT;
+```
+
+`LOCAL` matters too. It means "forget this at the end". Without it, the 42 would stay on the
+connection for the next person.
+
+**Locks have the same problem.** A lock says "I am working on this, nobody else may". Only the
+connection that took it can give it back:
+
+| 1,000 people lock something, and unlock it | Still locked after everybody left |
+| ------------------------------------------ | --------------------------------- |
+| Straight to Postgres                       | 0                                 |
+| **Through PgBouncer**                      | **864**                           |
+| The same, in one transaction               | 0                                 |
+
+For those 864, the unlock went to another connection, which did not have the lock. In a
+transaction we use `pg_try_advisory_xact_lock`. It has no unlock, because `commit` gives it back.
+
+**The rule:** what belongs together goes into one transaction. Our own pool also mixes connections,
+so this holds without PgBouncer too.
+
+Lending for one transaction is called **transaction mode**. PgBouncer has
+[a list of what does not work with it](https://www.pgbouncer.org/features.html), such as `LISTEN`.
+Why we use it anyway is in [decision 13](decisions/0013-pgbouncer-lends-for-one-transaction.md), and
+the code is in [`bouncer.ts`](../packages/labs/src/bouncer.ts).
