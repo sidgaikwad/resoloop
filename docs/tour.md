@@ -1,12 +1,12 @@
 # The tour: see that it is really there
 
-Ten stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 40 minutes.
+Eleven stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 45 minutes.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
 Nothing here can break anything. The tour adds a few workspaces to the database on your
-computer, and at stops 7, 8 and 10 you change one line and put it back. Stop 9 adds 2,000
+computer, and at stops 7, 8, 10 and 11 you change something and put it back. Stop 9 adds 2,000
 more, and removes them again.
 
 When something new is built, it gets a stop here.
@@ -647,6 +647,79 @@ The API refuses to start. The promise is not only written down, it is checked.
 - [`apps/api/src/plugins/versions.ts`](../apps/api/src/plugins/versions.ts): `addVersion` puts
   `/v1` in front, and says when a version ends.
 - [Decision 11](decisions/0011-a-version-in-every-address.md): what may change inside a version.
+
+## Stop 11. One request that keeps everyone waiting
+
+Node runs our code on **one thread**: one worker, for everyone who asks. While it waits for the
+database, it helps someone else.
+
+**Guess first.** Ana's request needs 3 seconds of pure computing. Half a second later, Ben asks
+for one workspace. How long does Ben wait?
+
+**Do it.**
+
+1. Open [`apps/api/src/app.ts`](../apps/api/src/app.ts).
+2. Paste this under the line that starts with `addVersion`, and save:
+
+   ```ts
+   app.get("/ana", { schema: { hide: true } }, () => {
+     const end = Date.now() + 3000;
+     while (Date.now() < end);
+     return "Ana is done\n";
+   });
+   ```
+
+3. Wait two seconds, and let both of them ask:
+
+```bash
+(curl -s http://localhost:4000/ana & sleep 0.5; curl -s -o /dev/null -w "Ben waited %{time_total} seconds\n" "http://localhost:4000/v1/workspaces?limit=1"; wait)
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+Ana is done
+Ben waited 2.521124 seconds
+```
+
+Ben's own request takes a few milliseconds. The rest is Ana's. The first window has a line with
+`"blockedFor":3003` and `One piece of work kept everyone waiting.` Without that line, nobody
+would tell us, because nothing failed.
+
+</details>
+
+**Guess first.** Now Ana's 3 seconds are waiting, not computing. Change the first three lines of
+what you pasted, save, and run the same command again:
+
+```ts
+app.get("/ana", { schema: { hide: true } }, async () => {
+  await new Promise((done) => setTimeout(done, 3000));
+  return "Ana is done\n";
+});
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+Ben waited 0.027432 seconds
+Ana is done
+```
+
+Ben is served first, although Ana came first. She still waits 3 seconds, and there is no new
+warning.
+
+</details>
+
+**Put it back.** Take out what you pasted and save. `git status` should say that nothing changed.
+
+**Where it is written.**
+
+- [`apps/api/src/plugins/blocked.ts`](../apps/api/src/plugins/blocked.ts): the alarm that notices
+  when it rings late.
+- [Lab 2](labs.md#2-one-request-that-keeps-everyone-waiting): two ways to compute without making
+  Ben wait.
 
 ## When you are done
 
