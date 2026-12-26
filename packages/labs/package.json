@@ -5,6 +5,7 @@
   "scripts": {
     "cancel": "node src/cancel.ts",
     "crash": "node src/crash.ts",
+    "leak": "node --disable-warning=ExperimentalWarning src/leak.ts",
     "streams": "node src/streams.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
