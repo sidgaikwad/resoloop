@@ -33,7 +33,8 @@ const MAY_USE = {
   "api-client": [],
   web: ["core", "validators", "api-client"],
   // Small programs to see something for yourself. They are no part of the product.
-  labs: [],
+  // One of them asks the database a lot of questions, so it needs the address.
+  labs: ["env"],
 };
 
 // Only the tests of a folder may import these, so the real app never loads test code.
