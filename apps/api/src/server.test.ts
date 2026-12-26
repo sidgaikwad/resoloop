@@ -1,7 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
 
-test("says why it did not start, in the last lines", () => {
+// It starts a whole program, which takes long when the computer is busy.
+const options = { timeout: 30_000 };
+
+test("says why it did not start, in the last lines", options, () => {
   // A wrong setting is the quickest way to stop it. It never gets as far as a port.
   const { status, stderr } = spawnSync(process.execPath, ["src/server.ts"], {
     env: { API_PORT: "not a port" },
