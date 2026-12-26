@@ -61,7 +61,7 @@ nothing uses them yet.
 `index.ts` is the front door. It joins the three layers, and it is all that other folders see.
 A code rule keeps the layers apart, the same way it keeps the folders apart.
 
-## Six ideas behind it
+## Seven ideas behind it
 
 1. **The website never touches the database.** It asks the API, so the rules about who may see
    what live in one place. It asks over plain HTTP, the same way everything else will
@@ -80,3 +80,6 @@ A code rule keeps the layers apart, the same way it keeps the folders apart.
 6. **Nobody waits for long work.** It is written down first, answered at once with a job, and
    done afterwards, in small steps. When the API stops in the middle, the job goes on at the
    next start ([decision 10](decisions/0010-long-work-is-a-job.md)).
+7. **What an address answers today, it answers tomorrow.** Every address starts with a version.
+   A change that could break someone's app gets a new one, and an old one ends only after six
+   months of notice ([decision 11](decisions/0011-a-version-in-every-address.md)).
