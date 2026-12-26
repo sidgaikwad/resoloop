@@ -43,6 +43,7 @@ services:
       AUTH_TYPE: scram-sha-256
       LISTEN_PORT: 6432
       # Lend a connection for one transaction, then give it to the next request.
+      # So SET and locks only work inside a transaction. See it: pnpm lab:bouncer
       POOL_MODE: transaction
     ports:
       - "127.0.0.1:6432:6432"
