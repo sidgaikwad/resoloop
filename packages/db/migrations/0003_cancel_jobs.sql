@@ -1,0 +1,2 @@
+ALTER TABLE "jobs" DROP CONSTRAINT "jobs_status_known";--> statement-breakpoint
+ALTER TABLE "jobs" ADD CONSTRAINT "jobs_status_known" CHECK ("jobs"."status" in ('waiting', 'working', 'finished', 'failed', 'cancelled'));
