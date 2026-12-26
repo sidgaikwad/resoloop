@@ -1,13 +1,13 @@
 # The tour: see that it is really there
 
-Nine stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 35 minutes.
+Ten stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about 40 minutes.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
 Nothing here can break anything. The tour adds a few workspaces to the database on your
-computer, and at stops 7 and 8 you change one line and put it back. Stop 9 adds 2,000 more,
-and removes them again.
+computer, and at stops 7, 8 and 10 you change one line and put it back. Stop 9 adds 2,000
+more, and removes them again.
 
 When something new is built, it gets a stop here.
 
@@ -46,22 +46,23 @@ you                                          a command now, the website later
 
 **Guess first.** How many things can the API do today?
 
-**Look.** Open http://localhost:4000/docs in a browser and count the entries in the list on
-the left. In a narrow window, that list is behind the button with three lines.
+**Look.** Open http://localhost:4000/docs in a browser. In the list on the left, count the
+entries that say `GET` or `POST`. In a narrow window, that list is behind the button with three
+lines.
 
 <details>
 <summary>What you should see</summary>
 
 Six:
 
-| Entry                             | Address                    |
-| --------------------------------- | -------------------------- |
-| Is the API alive?                 | `GET /health`              |
-| Can the API do real work?         | `GET /ready`               |
-| Make a workspace                  | `POST /workspaces`         |
-| List workspaces, the newest first | `GET /workspaces`          |
-| Make many workspaces at once      | `POST /workspaces/imports` |
-| See how far a job is              | `GET /jobs/{id}`           |
+| Entry                             | Address                       |
+| --------------------------------- | ----------------------------- |
+| Is the API alive?                 | `GET /health`                 |
+| Can the API do real work?         | `GET /ready`                  |
+| Make a workspace                  | `POST /v1/workspaces`         |
+| List workspaces, the newest first | `GET /v1/workspaces`          |
+| Make many workspaces at once      | `POST /v1/workspaces/imports` |
+| See how far a job is              | `GET /v1/jobs/{id}`           |
 
 Nobody wrote this page. Each route says which shapes it takes and gives back, and the page is
 made from those shapes every time the API starts. A route that does not say what it sends
@@ -85,7 +86,7 @@ back stops the API from starting.
 **Run it.**
 
 ```bash
-curl -si -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d '{"name":"   "}'
+curl -si -X POST http://localhost:4000/v1/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d '{"name":"   "}'
 ```
 
 <details>
@@ -122,7 +123,7 @@ box. Every "no" from the API has this same shape.
 **Run it.**
 
 ```bash
-KEY=$(uuidgen); for click in 1 2; do curl -si -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $KEY" -d '{"name":"Acme"}' | grep -iE "^HTTP|^idempotent|Acme"; done
+KEY=$(uuidgen); for click in 1 2; do curl -si -X POST http://localhost:4000/v1/workspaces -H "content-type: application/json" -H "idempotency-key: $KEY" -d '{"name":"Acme"}' | grep -iE "^HTTP|^idempotent|Acme"; done
 ```
 
 <details>
@@ -199,7 +200,7 @@ same answer after the API has restarted. The request with three spaces left noth
 First make three more:
 
 ```bash
-for name in One Two Three; do curl -s -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "{\"name\":\"$name\"}"; echo; done
+for name in One Two Three; do curl -s -X POST http://localhost:4000/v1/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "{\"name\":\"$name\"}"; echo; done
 ```
 
 **Guess first.** There are five workspaces now. You ask for two. How does the API tell you
@@ -208,7 +209,7 @@ where to go on?
 **Run it.**
 
 ```bash
-curl -s "http://localhost:4000/workspaces?limit=2" | jq
+curl -s "http://localhost:4000/v1/workspaces?limit=2" | jq
 ```
 
 <details>
@@ -239,13 +240,13 @@ page numbers.
 asks again with it:
 
 ```bash
-CURSOR=$(curl -s "http://localhost:4000/workspaces?limit=2" | jq -r .nextCursor); curl -s "http://localhost:4000/workspaces?limit=2&cursor=$CURSOR" | jq -c
+CURSOR=$(curl -s "http://localhost:4000/v1/workspaces?limit=2" | jq -r .nextCursor); curl -s "http://localhost:4000/v1/workspaces?limit=2&cursor=$CURSOR" | jq -c
 ```
 
 **Guess first.** What is inside a cursor? Unwrap one:
 
 ```bash
-curl -s "http://localhost:4000/workspaces?limit=2" | jq -r .nextCursor | base64 -d; echo
+curl -s "http://localhost:4000/v1/workspaces?limit=2" | jq -r .nextCursor | base64 -d; echo
 ```
 
 <details>
@@ -388,7 +389,7 @@ account, and this is what keeps them there.
 **Run it.**
 
 ```bash
-curl -s -X POST http://localhost:4000/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d '{"name":"Mine","id":"00000000-0000-4000-8000-000000000001","createdAt":"1999-01-01","isAdmin":true}'; echo
+curl -s -X POST http://localhost:4000/v1/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d '{"name":"Mine","id":"00000000-0000-4000-8000-000000000001","createdAt":"1999-01-01","isAdmin":true}'; echo
 ```
 
 **Now the way out.** Ask Postgres for the whole row, then ask the API for the same one:
@@ -398,7 +399,7 @@ docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop 
 ```
 
 ```bash
-curl -s "http://localhost:4000/workspaces?limit=1" | jq -c .items
+curl -s "http://localhost:4000/v1/workspaces?limit=1" | jq -c .items
 ```
 
 <details>
@@ -440,8 +441,8 @@ The API starts again by itself after you save, and this time it refuses. In the 
 
 ```
 A route lets too much through:
-POST /workspaces sends anything as (any other field)
-GET /workspaces sends anything as items.(each item).(any other field)
+POST /v1/workspaces sends anything as (any other field)
+GET /v1/workspaces sends anything as items.(each item).(any other field)
 ```
 
 After it: `Failed running 'src/server.ts'. Waiting for file changes before restarting...`
@@ -471,9 +472,9 @@ down what you want, and answers at once with a **job**: a ticket you use to ask 
 **Run it.** The last line asks for the ticket eight times, twice a second.
 
 ```bash
-ANSWER=$(curl -s -X POST http://localhost:4000/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Client \(.)"]}')"); echo "$ANSWER"
+ANSWER=$(curl -s -X POST http://localhost:4000/v1/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Client \(.)"]}')"); echo "$ANSWER"
 JOB=$(echo "$ANSWER" | jq -r .id)
-for i in {1..8}; do curl -s http://localhost:4000/jobs/$JOB; echo; sleep 0.5; done
+for i in {1..8}; do curl -s http://localhost:4000/v1/jobs/$JOB; echo; sleep 0.5; done
 ```
 
 <details>
@@ -504,9 +505,9 @@ not done yet. A page can draw a progress bar from `done` and `total`.
 clean up. Then it asks Postgres what is left.
 
 ```bash
-JOB=$(curl -s -X POST http://localhost:4000/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Guest \(.)"]}')" | jq -r .id)
+JOB=$(curl -s -X POST http://localhost:4000/v1/workspaces/imports -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "$(jq -nc '{names: [range(1000) | "Guest \(.)"]}')" | jq -r .id)
 sleep 1; kill -9 $(lsof -ti tcp:4000 -sTCP:LISTEN)
-curl -s http://localhost:4000/jobs/$JOB || echo "The API is dead."
+curl -s http://localhost:4000/v1/jobs/$JOB || echo "The API is dead."
 docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select status, done, total from jobs order by id desc limit 1"
 ```
 
@@ -514,7 +515,7 @@ Now bring it back. The first window waits for a file to change, and `touch` make
 if one did.
 
 ```bash
-touch apps/api/src/server.ts; sleep 4; curl -s http://localhost:4000/jobs/$JOB; echo
+touch apps/api/src/server.ts; sleep 4; curl -s http://localhost:4000/v1/jobs/$JOB; echo
 docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select count(*), count(distinct name) from workspaces where name like 'Guest %'"
 ```
 
@@ -556,6 +557,96 @@ docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop 
 - [`apps/api/src/plugins/jobs.ts`](../apps/api/src/plugins/jobs.ts): `addJobs` keeps doing the
   next step while the API answers.
 - [`apps/api/src/work.ts`](../apps/api/src/work.ts): what to do for each kind of job.
+
+## Stop 10. Change it without breaking anyone
+
+Every address so far started with `/v1`. That is its **version**. One day other people's apps
+will read our answers, and we cannot repair an app that we did not write.
+
+**Guess first.** Someone's app says hello with the `name` of a workspace. We rename `name` to
+`title`, and tell nobody. What does the app do?
+
+**Run it.** `jq` plays the part of their app. The first line is our answer today, the second is
+the one with the new name.
+
+```bash
+echo '{"name":"Acme"}' | jq -r '"Hello \(.name)!"'
+echo '{"title":"Acme"}' | jq -r '"Hello \(.name)!"'
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+Hello Acme!
+Hello null!
+```
+
+No error, which is what makes it dangerous. With versions, the new name goes into
+`/v2/workspaces`, and their app keeps asking `/v1/workspaces`, where nothing changed.
+
+</details>
+
+An old version cannot stay for ever. We promised to say so six months before it goes.
+
+**Guess first.** How does an app find out that `/v1` is ending, when nobody there reads our emails?
+
+**Do it.**
+
+1. Open [`apps/api/src/app.ts`](../apps/api/src/app.ts).
+2. Find the line that starts with `addVersion`. Put
+   `, { announced: "2027-03-01", ends: "2027-09-01" }` behind the `]`, so that it says:
+
+   ```ts
+   addVersion(app, "v1", [workspaceRoutes, jobRoutes], {
+     announced: "2027-03-01",
+     ends: "2027-09-01",
+   });
+   ```
+
+3. Save, wait two seconds, and ask:
+
+```bash
+curl -si "http://localhost:4000/v1/workspaces?limit=1" | grep -iE "^(HTTP|deprecation|sunset)"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+HTTP/1.1 200 OK
+deprecation: @1803859200
+sunset: Wed, 01 Sep 2027 00:00:00 GMT
+```
+
+Every answer says it. `Deprecation` is the day we said so, counted in seconds since 1970, and
+`Sunset` is the day it stops. The names are a standard, so tools can warn a programmer by
+themselves. Open http://localhost:4000/docs: the addresses with `/v1` are crossed out.
+
+</details>
+
+**Guess first.** Now change `2027-09-01` to `2027-06-01`, which is only three months. Save, and
+look at the first window.
+
+<details>
+<summary>What you should see</summary>
+
+```
+Error: v1 cannot end on 2027-06-01. We promised 6 months of notice, counted from 2027-03-01.
+```
+
+The API refuses to start. The promise is not only written down, it is checked.
+
+</details>
+
+**Put it back.** Take the part between `]` and `)` out again and save. The API starts, and
+`git status` should say that nothing changed.
+
+**Where it is written.**
+
+- [`apps/api/src/plugins/versions.ts`](../apps/api/src/plugins/versions.ts): `addVersion` puts
+  `/v1` in front, and says when a version ends.
+- [Decision 11](decisions/0011-a-version-in-every-address.md): what may change inside a version.
 
 ## When you are done
 
