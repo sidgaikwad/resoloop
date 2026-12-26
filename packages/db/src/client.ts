@@ -6,6 +6,8 @@ import { Pool } from "pg";
 export function connectToDatabase(url: string, { longestQuery = 5000 } = {}) {
   const pool = new Pool({
     connectionString: url,
+    // Who finds none free waits in line for one. More than ten would not make it quicker: the
+    // database works on a few questions at a time, whatever we open. See it: pnpm lab:pool
     max: 10,
     // Give up after 5 seconds, so nobody waits forever.
     // The first is for getting a connection, the second for getting an answer.
