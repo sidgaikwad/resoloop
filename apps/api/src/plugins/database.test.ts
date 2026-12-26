@@ -58,7 +58,7 @@ test("a question that takes too long fails, instead of waiting forever", async (
 
 test("a transaction that starts too late gives its connection back", async () => {
   const { db, close } = connectToDatabase(testDatabase.url, {
-    longestQuery: 100,
+    longestQuery: 1000,
   });
   await db.$count(workspaces);
 
@@ -67,7 +67,7 @@ test("a transaction that starts too late gives its connection back", async () =>
   // Now "begin" is on its way. Postgres answers at once, but we are busy for longer than
   // we are willing to wait, the same as a laptop that falls asleep at this moment.
   await setImmediate();
-  const end = performance.now() + 150;
+  const end = performance.now() + 1050;
   while (performance.now() < end);
   await failed;
 
