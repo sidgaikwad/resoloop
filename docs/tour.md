@@ -1,7 +1,7 @@
 # The tour: see that it is really there
 
-Thirteen stops through what is built today. At each stop you guess, run one command, and see
-where it is written. It takes about 55 minutes.
+Fourteen stops through what is built today. At each stop you guess, run one command, and see
+where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
 
@@ -840,6 +840,59 @@ docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop 
 - [`packages/jobs/src/index.ts`](../packages/jobs/src/index.ts): `cancel` stops a job between two
   items.
 - [Lab 4](labs.md#4-the-customer-leaves-and-the-work-goes-on): who should be able to stop what.
+
+## Stop 14. A crash that customers do not notice
+
+Later, FFmpeg converts videos that customers send. One day a video is broken, and FFmpeg crashes.
+That must not be the end of the API.
+
+A **process** is a running program, with an id and memory of its own. Heavy work can run in two
+ways next to our API:
+
+- A **worker thread** is a second thread with JavaScript, inside the same process.
+- A **child process** is a second program that ours starts.
+
+**Guess first.** The heavy work takes too much memory, and the system ends its process. What does
+the next customer see, in each case?
+
+**Run it.** It takes about 2 seconds. It is a tiny API of its own, so yours keeps running.
+
+```bash
+pnpm lab:crash
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+Heavy work next to an API, in two ways:
+
+  worker thread
+    process ids:         API 81190, helper 81190
+    ready after:         56 ms
+    100 MB handed over:  0 ms
+    before the crash:    the API says "Hello!"
+    after the crash:     no answer, the API is gone
+
+  child process
+    process ids:         API 81191, helper 81192
+    ready after:         86 ms
+    100 MB handed over:  78 ms
+    before the crash:    the API says "Hello!"
+    after the crash:     the API says "Hello!"
+```
+
+Your numbers will be different. Look at the process ids: the thread has the same one as the API,
+so when that process ends, both are gone. It is quicker for the same reason, because it can take
+over our memory without a copy.
+
+</details>
+
+**Where it is written.**
+
+- [`packages/labs/src/crash.ts`](../packages/labs/src/crash.ts): the same code, run in both ways.
+- [Lab 5](labs.md#5-a-worker-thread-or-a-child-process): a drawing of both, and which one to use
+  when.
 
 ## When you are done
 
