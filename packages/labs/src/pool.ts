@@ -10,8 +10,9 @@ import { Pool } from "pg";
 
 const PEOPLE = 1000;
 
-// We stop at 80. Postgres allows 100, and the API needs a few of those while this runs.
-const SIZES = [1, 2, 5, 10, 20, 80];
+// We stop at 50. Postgres allows 100, and this must leave enough for the others. PgBouncer alone
+// keeps up to 20. With 80 here, Postgres said "sorry, too many clients already".
+const SIZES = [1, 2, 5, 10, 20, 50];
 
 // Adds up 20,000 made-up numbers for 200 messages, and gives the best five.
 const RESULTS_PAGE = `
