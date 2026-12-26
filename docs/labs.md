@@ -1,7 +1,7 @@
 # Labs
 
 Small things we broke on purpose, to see what happens. Each one ran in a throwaway copy.
-Labs 3, 4 and 5 are programs you can run yourself.
+Labs 3 to 6 are programs you can run yourself.
 
 ## 1. Using a package we never asked for
 
@@ -193,3 +193,61 @@ The last one is the trap. The limit counts JavaScript objects, and not the bytes
   both.
 
 The code is in [`crash.ts`](../packages/labs/src/crash.ts).
+
+## 6. A thousand pictures that never leave
+
+**The question:** we publish 1,000 videos, and make a small preview picture for each one. We put
+each picture in a list, to know how many are done. How many are still in memory at the end?
+
+```ts
+const finished = [];
+
+function handleVideo() {
+  const picture = new Picture();
+  finished.push(picture);
+}
+```
+
+See it yourself. It takes about 2 seconds:
+
+```bash
+pnpm lab:leak
+```
+
+| After        | The list keeps every picture | We only count        |
+| ------------ | ---------------------------- | -------------------- |
+| 250 videos   | 250 pictures, 50 MB          | 0 pictures, 0 MB     |
+| 1,000 videos | **1,000 pictures, 200 MB**   | **0 pictures, 0 MB** |
+
+**What it means:** JavaScript gives memory back by itself, but only when nothing in the code can
+use the value any more. `finished` is at the top of the file, so it lives as long as the program.
+Everything in it can still be used, so it stays. This is a **memory leak**. There is no error, and
+no test fails. The program grows until the system ends it, days later.
+
+**How to find the line.** The lab saves everything that is in memory in a file, a **heap snapshot**.
+
+1. Open any page in Chrome, and press Cmd+Option+I.
+2. Open the **Memory** tab, and load `packages/labs/leak.heapsnapshot`.
+3. Type `Picture` in the filter at the top. There are 1,000.
+4. Click one. **Retainers**, at the bottom, says who holds it: an `Array`, and that one is
+   `finished`.
+
+**Does our own API leak?** We gave it 1,500 imports and 4,500 other requests, on a throwaway
+database. We took a snapshot after every 500 imports, and counted what was in each. We looked for
+kinds of things that grew every time, and by more than 20.
+
+|                              | Things that grew each time       | Memory in total         |
+| ---------------------------- | -------------------------------- | ----------------------- |
+| Our API                      | **Nothing**                      | 53.7, 53.2, 52.7 MB     |
+| A copy with a leak we put in | About 1,000 objects, every round | 54.1, 53.6, **53.2** MB |
+
+Look at the second line. It leaks, and its total still went down, because Node was cleaning up
+other things. A small leak hides in the total for a long time. The count shows it at once.
+
+**The rule:** a list, `Map` or `Set` at the top of a file needs an answer to one question: when does
+something leave it? Without an answer, keep a number, or write it in the database.
+
+**Careful:** a snapshot holds everything the program knows, with passwords and keys. Never send one
+to anybody. Git ignores them here.
+
+The code is in [`leak.ts`](../packages/labs/src/leak.ts).
