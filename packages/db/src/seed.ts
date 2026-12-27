@@ -1,17 +1,46 @@
-import type { WorkspaceId } from "@resoloop/core/ids";
+import type { PersonId, WorkspaceId } from "@resoloop/core/ids";
 import { readSettings } from "@resoloop/env";
 import { connectToDatabase, type Database } from "./client.ts";
+import { memberships } from "./schema/memberships.ts";
+import { people } from "./schema/people.ts";
 import { workspaces } from "./schema/workspaces.ts";
 
-// Always the same id, so running this twice does not make a second one.
-const DEMO_WORKSPACE = "01900000-0000-7000-8000-000000000001" as WorkspaceId;
+// Always the same ids, so running this twice does not make a second one of anything.
+const DEMO_STUDIO = "01900000-0000-7000-8000-000000000001" as WorkspaceId;
+const BENS_OWN = "01900000-0000-7000-8000-000000000002" as WorkspaceId;
+const ANA = "01900000-0000-7000-8000-000000000011" as PersonId;
+const BEN = "01900000-0000-7000-8000-000000000012" as PersonId;
+const CARLA = "01900000-0000-7000-8000-000000000013" as PersonId;
 
 // Pretend data, so every screen has something to show.
 // Posts and 90 days of numbers join it when their tables exist. pretend.ts makes them already.
 export async function seedDatabase(db: Database) {
   await db
     .insert(workspaces)
-    .values({ id: DEMO_WORKSPACE, name: "Demo Studio" })
+    .values([
+      { id: DEMO_STUDIO, name: "Demo Studio" },
+      { id: BENS_OWN, name: "Ben's own" },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(people)
+    .values([
+      { id: ANA, name: "Ana" },
+      { id: BEN, name: "Ben" },
+      { id: CARLA, name: "Carla" },
+    ])
+    .onConflictDoNothing();
+
+  // Ben is in both, with another role in each.
+  await db
+    .insert(memberships)
+    .values([
+      { workspaceId: DEMO_STUDIO, personId: ANA, role: "owner" },
+      { workspaceId: DEMO_STUDIO, personId: BEN, role: "editor" },
+      { workspaceId: DEMO_STUDIO, personId: CARLA, role: "viewer" },
+      { workspaceId: BENS_OWN, personId: BEN, role: "owner" },
+    ])
     .onConflictDoNothing();
 }
 
