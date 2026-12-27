@@ -1,27 +1,27 @@
 # What is new since the last tour
 
-One thing: the database knows people now, and what each one may do in which workspace. It takes about
-5 minutes to see it.
+One thing: a workspace can have Instagram, YouTube and X accounts now, and we find them again when their
+name changes. It takes about 5 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                             | Answer                                                            |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| What is new?                         | Two tables, `people` and `memberships`                            |
-| What is a membership?                | One row that says: this person, in this workspace, with this role |
-| Why is the role not with the person? | Ben is an editor in one workspace, and the owner of another       |
-| Which roles are there?               | Owner, editor, approver and viewer                                |
-| Does anything check them?            | Not yet. First we need login, so we know who is asking            |
+| Question                             | Answer                                                           |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| What is new?                         | One table, `social_accounts`                                     |
+| How do we recognise an account?      | By the number the platform gives it. The name can change any day |
+| Why is that number saved as text?    | JavaScript changes the last digit of some long numbers           |
+| Can two workspaces connect the same? | Yes, each one gets a row of its own                              |
+| Can I connect my real Instagram now? | Not yet. That is part 7 of the plan                              |
 
-**Added:** [decision 14](decisions/0014-a-role-belongs-to-a-membership.md), three pretend people, two
-factories for tests, and six tests of what the database refuses.
+**Added:** [decision 15](decisions/0015-an-account-is-known-by-its-number.md), three pretend accounts, a
+factory for tests, and seven tests.
 
-**Changed:** run `pnpm db:migrate` once, because there are two new tables. Your data stays as it is.
+**Changed:** run `pnpm db:migrate` once, because there is a new table. Your data stays as it is.
 
 **Not changed:** the API and its addresses.
 
 ## See it
 
-Do [stop 19 of the tour](tour.md#stop-19-who-may-do-what).
+Do [stop 20 of the tour](tour.md#stop-20-an-account-with-a-new-name).
