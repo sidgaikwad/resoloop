@@ -1,14 +1,20 @@
+import { realClock } from "@resoloop/core/clock";
 import type {
   MediaAssetId,
   PersonId,
+  PostId,
+  PostVariantId,
   SocialAccountId,
   WorkspaceId,
 } from "@resoloop/core/ids";
 import { readSettings } from "@resoloop/env";
 import { connectToDatabase, type Database } from "./client.ts";
+import { pretendPosts } from "./pretend.ts";
 import { mediaAssets } from "./schema/media-assets.ts";
 import { memberships } from "./schema/memberships.ts";
 import { people } from "./schema/people.ts";
+import { postVariants } from "./schema/post-variants.ts";
+import { posts } from "./schema/posts.ts";
 import { socialAccounts } from "./schema/social-accounts.ts";
 import { workspaces } from "./schema/workspaces.ts";
 
@@ -24,10 +30,11 @@ const X = "01900000-0000-7000-8000-000000000023" as SocialAccountId;
 const VIDEO = "01900000-0000-7000-8000-000000000031" as MediaAssetId;
 const PICTURE = "01900000-0000-7000-8000-000000000032" as MediaAssetId;
 const BROKEN = "01900000-0000-7000-8000-000000000033" as MediaAssetId;
+const LAUNCH = "01900000-0000-7000-8000-000000009000" as PostId;
 
 // Pretend data, so every screen has something to show.
-// Posts and 90 days of numbers join it when their tables exist. pretend.ts makes them already.
-export async function seedDatabase(db: Database) {
+// The numbers of the posts join it when their table exists. pretend.ts makes them already.
+export async function seedDatabase(db: Database, today: Date) {
   await db
     .insert(workspaces)
     .values([
@@ -123,6 +130,86 @@ export async function seedDatabase(db: Database) {
       },
     ])
     .onConflictDoNothing();
+
+  // One post a day on Instagram, for 90 days. Nobody wrote real texts for them.
+  const daily = pretendPosts(today).map(({ postedAt }, i) => {
+    const number = String(i + 1).padStart(2, "0");
+    return {
+      postId: `01900000-0000-7000-8000-0000000010${number}` as PostId,
+      variantId: `01900000-0000-7000-8000-0000000020${number}` as PostVariantId,
+      name: `Pretend post ${i + 1}`,
+      platformPostId: `pretend-${i + 1}`,
+      postedAt,
+    };
+  });
+  await db
+    .insert(posts)
+    .values(
+      daily.map(({ postId, name, postedAt }) => ({
+        id: postId,
+        workspaceId: DEMO_STUDIO,
+        idea: name,
+        createdAt: postedAt,
+      })),
+    )
+    .onConflictDoNothing();
+  await db
+    .insert(postVariants)
+    .values(
+      daily.map(({ postId, variantId, name, platformPostId, postedAt }) => ({
+        id: variantId,
+        workspaceId: DEMO_STUDIO,
+        postId,
+        socialAccountId: INSTAGRAM,
+        caption: name,
+        status: "posted" as const,
+        platformPostId,
+        postedAt,
+        createdAt: postedAt,
+      })),
+    )
+    .onConflictDoNothing();
+
+  // One idea on all three platforms. X failed, because that account has to connect again.
+  await db
+    .insert(posts)
+    .values({
+      id: LAUNCH,
+      workspaceId: DEMO_STUDIO,
+      idea: "We launched our app today",
+    })
+    .onConflictDoNothing();
+  const launch = { workspaceId: DEMO_STUDIO, postId: LAUNCH };
+  await db
+    .insert(postVariants)
+    .values([
+      {
+        ...launch,
+        socialAccountId: INSTAGRAM,
+        mediaAssetId: VIDEO,
+        caption: "Our app is live! Here is a 45-second look at it.",
+        status: "posted",
+        platformPostId: "pretend-launch",
+        postedAt: today,
+      },
+      {
+        ...launch,
+        socialAccountId: YOUTUBE,
+        mediaAssetId: VIDEO,
+        title: "We launched our app",
+        caption: "The full story: why we built it, and what comes next.",
+        status: "posted",
+        platformPostId: "pretend-launch",
+        postedAt: today,
+      },
+      {
+        ...launch,
+        socialAccountId: X,
+        caption: "Our app is live.",
+        status: "failed",
+      },
+    ])
+    .onConflictDoNothing();
 }
 
 // Only when you run this file yourself: pnpm db:seed
@@ -136,7 +223,7 @@ if (import.meta.main) {
 
   const { db, close } = connectToDatabase(url);
   try {
-    await seedDatabase(db);
+    await seedDatabase(db, realClock.now());
   } finally {
     await close();
   }
