@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Nineteen stops through what is built today. At each stop you guess, run one command, and see
+Twenty stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1167,6 +1167,87 @@ point to a row in another table is a **foreign key**.
   the database refuses.
 - [Decision 14](decisions/0014-a-role-belongs-to-a-membership.md): why the role is not with the
   person.
+
+## Stop 20. An account with a new name
+
+Demo Studio connected three pretend accounts: Instagram, YouTube and X. Today its Instagram is called
+`demo.studio`. Tomorrow it gets a new name.
+
+**Guess first.** Does our database keep the same row, or does it need a new one?
+
+**Run it.** First add the new table and the accounts. Running these again changes nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+Look at the accounts:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select platform, platform_user_id, handle, status from social_accounts order by platform"
+```
+
+Now give the Instagram account another name:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "update social_accounts set handle = 'demo.app' where platform_user_id = 'pretend-instagram' returning id, platform_user_id, handle"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ platform  | platform_user_id  |   handle    |     status
+-----------+-------------------+-------------+-----------------
+ instagram | pretend-instagram | demo.studio | healthy
+ x         | pretend-x         | demo.studio | needs_reconnect
+ youtube   | pretend-youtube   | demo.studio | healthy
+(3 rows)
+```
+
+```
+                  id                  | platform_user_id  |  handle
+--------------------------------------+-------------------+----------
+ 01900000-0000-7000-8000-000000000021 | pretend-instagram | demo.app
+(1 row)
+```
+
+The same row, with the same `id`. Posts and their numbers will point to that `id`, so they stay with
+the account, whatever it is called. We found it by `platform_user_id`, which the platform never
+changes.
+
+</details>
+
+**One trap.** Real numbers from Instagram are long. Ask JavaScript to show one:
+
+```bash
+node -e "console.log(17841405822304915)"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+17841405822304916
+```
+
+The last digit changed, without an error. JavaScript holds whole numbers exactly only up to 9007199254740991. With that number, we would ask Instagram about somebody else. So we save it as text.
+
+</details>
+
+The name with the `@` is called a **handle**.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/social-accounts.ts`](../packages/db/src/schema/social-accounts.ts): the
+  table.
+- [`packages/test-kit/src/social-accounts.test.ts`](../packages/test-kit/src/social-accounts.test.ts):
+  the new name, and what the database refuses.
+- [Decision 15](decisions/0015-an-account-is-known-by-its-number.md): why not by its name.
 
 ## When you are done
 
