@@ -160,3 +160,9 @@ _Not answered yet._
 Two of three variants are posted. Why is "partly posted" not a column in `posts`?
 
 _Not answered yet._
+
+## Counts: `packages/db/src/schema/metric-snapshots.ts`
+
+Post 1 has more views than post 90. How do we know that post 90 worked better?
+
+_Not answered yet._
