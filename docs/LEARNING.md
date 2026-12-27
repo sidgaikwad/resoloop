@@ -136,3 +136,9 @@ _Not answered yet._
 A test says "post 17 is the best". Why would it fail with `Math.random()`, although our code is right?
 
 _Not answered yet._
+
+## Who may do what: `packages/db/src/schema/memberships.ts`
+
+Ben is in two workspaces. Why is his role not a column in the table of people?
+
+_Not answered yet._
