@@ -5,4 +5,5 @@ declare const kind: unique symbol;
 export type Id<Kind extends string> = string & { readonly [kind]: Kind };
 
 export type WorkspaceId = Id<"workspace">;
+export type PersonId = Id<"person">;
 export type JobId = Id<"job">;
