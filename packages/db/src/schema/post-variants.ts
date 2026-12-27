@@ -94,6 +94,9 @@ export const postVariants = pgTable(
       table.postId,
       table.socialAccountId,
     ),
+    // The id alone is unique already. A count points to these two together, so it cannot belong
+    // to a post of another workspace.
+    unique("post_variants_workspace_and_id").on(table.workspaceId, table.id),
     // One post on Instagram is one row here, or its views would count twice.
     unique("post_variants_platform_post_once").on(
       table.socialAccountId,
