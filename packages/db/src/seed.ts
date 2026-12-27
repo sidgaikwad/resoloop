@@ -1,10 +1,12 @@
 import type {
+  MediaAssetId,
   PersonId,
   SocialAccountId,
   WorkspaceId,
 } from "@resoloop/core/ids";
 import { readSettings } from "@resoloop/env";
 import { connectToDatabase, type Database } from "./client.ts";
+import { mediaAssets } from "./schema/media-assets.ts";
 import { memberships } from "./schema/memberships.ts";
 import { people } from "./schema/people.ts";
 import { socialAccounts } from "./schema/social-accounts.ts";
@@ -19,6 +21,9 @@ const CARLA = "01900000-0000-7000-8000-000000000013" as PersonId;
 const INSTAGRAM = "01900000-0000-7000-8000-000000000021" as SocialAccountId;
 const YOUTUBE = "01900000-0000-7000-8000-000000000022" as SocialAccountId;
 const X = "01900000-0000-7000-8000-000000000023" as SocialAccountId;
+const VIDEO = "01900000-0000-7000-8000-000000000031" as MediaAssetId;
+const PICTURE = "01900000-0000-7000-8000-000000000032" as MediaAssetId;
+const BROKEN = "01900000-0000-7000-8000-000000000033" as MediaAssetId;
 
 // Pretend data, so every screen has something to show.
 // Posts and 90 days of numbers join it when their tables exist. pretend.ts makes them already.
@@ -75,6 +80,46 @@ export async function seedDatabase(db: Database) {
         platform: "x",
         platformUserId: "pretend-x",
         status: "needs_reconnect",
+      },
+    ])
+    .onConflictDoNothing();
+
+  // Only the rows. There are no such files in the storage. The last one stopped halfway, so we
+  // know nothing about it yet.
+  await db
+    .insert(mediaAssets)
+    .values([
+      {
+        id: VIDEO,
+        workspaceId: DEMO_STUDIO,
+        kind: "video",
+        storageKey: `${DEMO_STUDIO}/${VIDEO}`,
+        status: "ready",
+        sizeBytes: 12_000_000,
+        width: 1080,
+        height: 1920,
+        codec: "h264",
+        contentHash: "pretend-video",
+        durationMs: 45_000,
+      },
+      {
+        id: PICTURE,
+        workspaceId: DEMO_STUDIO,
+        kind: "image",
+        storageKey: `${DEMO_STUDIO}/${PICTURE}`,
+        status: "ready",
+        sizeBytes: 400_000,
+        width: 1080,
+        height: 1350,
+        codec: "jpeg",
+        contentHash: "pretend-picture",
+      },
+      {
+        id: BROKEN,
+        workspaceId: DEMO_STUDIO,
+        kind: "video",
+        storageKey: `${DEMO_STUDIO}/${BROKEN}`,
+        status: "uploading",
       },
     ])
     .onConflictDoNothing();
