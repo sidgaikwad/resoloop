@@ -1,22 +1,22 @@
 # What is new since the last tour
 
-One thing: a workspace can have Instagram, YouTube and X accounts now, and we find them again when their
-name changes. It takes about 5 minutes to see it.
+One thing: the database can remember videos and pictures now, also those that broke on the way. It takes
+about 5 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                             | Answer                                                           |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| What is new?                         | One table, `social_accounts`                                     |
-| How do we recognise an account?      | By the number the platform gives it. The name can change any day |
-| Why is that number saved as text?    | JavaScript changes the last digit of some long numbers           |
-| Can two workspaces connect the same? | Yes, each one gets a row of its own                              |
-| Can I connect my real Instagram now? | Not yet. That is part 7 of the plan                              |
+| Question                   | Answer                                                      |
+| -------------------------- | ----------------------------------------------------------- |
+| What is new?               | One table, `media_assets`                                   |
+| Is the video itself in it? | No. The file is in the file storage, and the row says where |
+| When do we write the row?  | Before the upload, so we also know about one that breaks    |
+| What does "ready" mean?    | We looked inside, and everything about it is filled in      |
+| Can I upload a video now?  | Not yet. That is part 8 of the plan                         |
 
-**Added:** [decision 15](decisions/0015-an-account-is-known-by-its-number.md), three pretend accounts, a
-factory for tests, and seven tests.
+**Added:** [decision 16](decisions/0016-a-file-has-a-row-before-it-arrives.md), three pretend files, a
+factory for tests, and fourteen tests.
 
 **Changed:** run `pnpm db:migrate` once, because there is a new table. Your data stays as it is.
 
@@ -24,4 +24,4 @@ factory for tests, and seven tests.
 
 ## See it
 
-Do [stop 20 of the tour](tour.md#stop-20-an-account-with-a-new-name).
+Do [stop 21 of the tour](tour.md#stop-21-a-video-that-stopped-halfway).
