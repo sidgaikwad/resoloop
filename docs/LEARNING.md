@@ -154,3 +154,9 @@ _Not answered yet._
 An upload breaks at 80%. Why is it good that its row was written before it started?
 
 _Not answered yet._
+
+## Posts: `packages/db/src/schema/posts.ts`
+
+Two of three variants are posted. Why is "partly posted" not a column in `posts`?
+
+_Not answered yet._
