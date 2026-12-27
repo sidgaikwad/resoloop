@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Eighteen stops through what is built today. At each stop you guess, run one command, and see
+Nineteen stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -174,8 +174,9 @@ docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop 
                   id                  |    name
 --------------------------------------+-------------
  01a2aedd-bfe9-7b1b-a7e4-7279b390ac0e | Acme
+ 01900000-0000-7000-8000-000000000002 | Ben's own
  01900000-0000-7000-8000-000000000001 | Demo Studio
-(2 rows)
+(3 rows)
 
                  key                  |                             answer
 --------------------------------------+----------------------------------------------------------------
@@ -183,7 +184,7 @@ docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop 
 (1 row)
 ```
 
-In the database. Acme is there once, next to the pretend workspace that `make` added. The
+In the database. Acme is there once, next to the two pretend workspaces that `make` added. The
 second table holds your key and the answer that was given for it, so a repeat still gets the
 same answer after the API has restarted. The request with three spaces left nothing behind.
 
@@ -204,7 +205,7 @@ First make three more:
 for name in One Two Three; do curl -s -X POST http://localhost:4000/v1/workspaces -H "content-type: application/json" -H "idempotency-key: $(uuidgen)" -d "{\"name\":\"$name\"}"; echo; done
 ```
 
-**Guess first.** There are five workspaces now. You ask for two. How does the API tell you
+**Guess first.** There are six workspaces now. You ask for two. How does the API tell you
 where to go on?
 
 **Run it.**
@@ -1095,6 +1096,78 @@ that fills an empty database is called a **seed**.
   refuses every database that is not on your own computer. It does not save the posts yet, because
   their tables do not exist.
 
+## Stop 19. Who may do what
+
+Three pretend people use Resoloop: Ana, Ben and Carla. Ben is an editor at Demo Studio, and he also
+has a workspace of his own.
+
+**Guess first.** The table that connects people and workspaces is called `memberships`. How many
+rows does it have for Ben?
+
+**Run it.** The first line adds the two new tables, and the second adds the people. Running them
+again changes nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select people.name as person, workspaces.name as workspace, role from memberships join people on people.id = person_id join workspaces on workspaces.id = workspace_id order by 1, 2"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ person |  workspace  |  role
+--------+-------------+--------
+ Ana    | Demo Studio | owner
+ Ben    | Ben's own   | owner
+ Ben    | Demo Studio | editor
+ Carla  | Demo Studio | viewer
+(4 rows)
+```
+
+Two rows for Ben, one for each workspace, and each with its own role. In the table of people he is
+there only once.
+
+</details>
+
+**Now try to delete Ana,** the only owner of Demo Studio:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "delete from people where name = 'Ana'"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ERROR:  update or delete on table "people" violates foreign key constraint "memberships_person_id_people_id_fk" on table "memberships"
+DETAIL:  Key (id)=(01900000-0000-7000-8000-000000000011) is still referenced from table "memberships".
+```
+
+Postgres refuses. Ana is still in a workspace, and without her nobody could pay its bill. Nothing
+was deleted.
+
+</details>
+
+A row that says "this person, in that workspace" is called a **membership**. A column that has to
+point to a row in another table is a **foreign key**.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/memberships.ts`](../packages/db/src/schema/memberships.ts): the table,
+  with the four roles.
+- [`packages/test-kit/src/memberships.test.ts`](../packages/test-kit/src/memberships.test.ts): what
+  the database refuses.
+- [Decision 14](decisions/0014-a-role-belongs-to-a-membership.md): why the role is not with the
+  person.
+
 ## When you are done
 
 Press Ctrl+C in the first window. The database keeps running until you type `make stop`.
@@ -1106,8 +1179,8 @@ words, with the code closed.
 
 - **A page of the website that calls the API.** The client is ready and tested, and no page
   uses it yet.
-- **Login.** Anyone who can reach the API can make and list workspaces. That is in
-  [the list of shortcuts](debt.md).
+- **Login.** Anyone who can reach the API can make and list workspaces, and nobody asks for their
+  role. That is in [the list of shortcuts](debt.md).
 
 If you see something different from what a stop says, stop there. Either this page is out of
 date or something is broken, and both are worth knowing.
