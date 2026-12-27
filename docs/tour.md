@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty stops through what is built today. At each stop you guess, run one command, and see
+Twenty-one stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1248,6 +1248,74 @@ The name with the `@` is called a **handle**.
 - [`packages/test-kit/src/social-accounts.test.ts`](../packages/test-kit/src/social-accounts.test.ts):
   the new name, and what the database refuses.
 - [Decision 15](decisions/0015-an-account-is-known-by-its-number.md): why not by its name.
+
+## Stop 21. A video that stopped halfway
+
+Demo Studio uploaded three pretend files: a video, a picture, and a second video that broke on the way.
+The files themselves do not exist. We only look at their rows.
+
+**Guess first.** What does our database know about the video that broke?
+
+**Run it.** First add the new table and the files. Running these again changes nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select right(storage_key, 4) as file, kind, status, size_bytes, width, height, duration_ms from media_assets order by id"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ file | kind  |  status   | size_bytes | width | height | duration_ms
+------+-------+-----------+------------+-------+--------+-------------
+ 0031 | video | ready     |   12000000 |  1080 |   1920 |       45000
+ 0032 | image | ready     |     400000 |  1080 |   1350 |
+ 0033 | video | uploading |            |       |        |
+(3 rows)
+```
+
+It knows that there is a video, and where it should be. Everything else is empty, because nobody could
+look inside a file that is not complete. The picture has no length, and that is right.
+
+</details>
+
+**Now try to cheat,** and say that the broken video is ready:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "update media_assets set status = 'ready' where status = 'uploading'"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ERROR:  new row for relation "media_assets" violates check constraint "media_assets_ready_is_complete"
+```
+
+Postgres refuses. So when our code reads a row that says "ready", it can trust that the size, the shape
+and the length are there.
+
+</details>
+
+The place of a file in the storage is called its **storage key**. A rule like the one that refused is a
+**check constraint**.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/media-assets.ts`](../packages/db/src/schema/media-assets.ts): the table, and
+  what "ready" promises.
+- [`packages/test-kit/src/media-assets.test.ts`](../packages/test-kit/src/media-assets.test.ts): what
+  the database refuses.
+- [Decision 16](decisions/0016-a-file-has-a-row-before-it-arrives.md): why the row comes first, with
+  the upload we broke.
 
 ## When you are done
 
