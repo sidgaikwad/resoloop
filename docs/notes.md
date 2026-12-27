@@ -23,6 +23,29 @@ secret, it throws an error and the API does not start. So we see the mistake on 
 computer, and not after someone's Instagram key got out. The check is in
 [`allow-lists.ts`](../apps/api/src/plugins/allow-lists.ts).
 
+**The order when the server starts.** In [`app.ts`](../apps/api/src/app.ts) it goes like this:
+
+1. `addDocs` starts to listen. Fastify announces each route once, at the moment it is added.
+2. `addAllowLists` says "check everything when all is loaded". It does not check yet.
+3. The routes are added, and the docs write each one down.
+4. Now the check runs, on the list that the docs made.
+
+So the docs must come before the routes. We tried it the other way round with one open route: the
+docs had written down 0 routes, the check found nothing wrong, and the server started.
+
+**Other frameworks can be the opposite.** The order at the start belongs to each framework:
+
+| Framework        | How the docs learn the routes                    | Order at the start    |
+| ---------------- | ------------------------------------------------ | --------------------- |
+| Fastify (ours)   | They listen while routes are added               | Docs, then routes     |
+| NestJS           | They read the finished app once                  | Routes, then docs     |
+| FastAPI (Python) | They read the app's own list when somebody looks | Does not matter       |
+| Express          | They cannot, a route there has no shape          | You write it yourself |
+
+**The order for each request is the same everywhere:** check what comes in, do the work, filter what
+goes out. So in a new framework, ask two questions. Where do I list what may come in? Where do I list
+what may go out? Express has no answer to either, so there you do both yourself.
+
 ## 2. The idempotency key: the same click counts once
 
 The key is a random id that the page sends along with a request. It tells the API "this is the
