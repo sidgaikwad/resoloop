@@ -3,6 +3,8 @@ import type { Database } from "@resoloop/db/client";
 import { mediaAssets } from "@resoloop/db/schema/media-assets";
 import { memberships } from "@resoloop/db/schema/memberships";
 import { people } from "@resoloop/db/schema/people";
+import { postVariants } from "@resoloop/db/schema/post-variants";
+import { posts } from "@resoloop/db/schema/posts";
 import { socialAccounts } from "@resoloop/db/schema/social-accounts";
 import { workspaces } from "@resoloop/db/schema/workspaces";
 
@@ -107,4 +109,49 @@ export async function makeMediaAsset(
 
   if (!asset) throw new Error("The database did not return the new file.");
   return asset;
+}
+
+// Only the idea. It goes nowhere until it has a variant.
+export async function makePost(
+  db: Database,
+  values: Partial<typeof posts.$inferInsert> = {},
+) {
+  const [post] = await db
+    .insert(posts)
+    .values({
+      workspaceId: values.workspaceId ?? (await makeWorkspace(db)).id,
+      idea: "Test idea",
+      ...values,
+    })
+    .returning();
+
+  if (!post) throw new Error("The database did not return the new post.");
+  return post;
+}
+
+// A draft for an Instagram account. It makes the post and the account you do not pass, in the
+// same workspace. When you do pass one, pass its workspace too:
+//
+//   const { id: postId, workspaceId } = await makePost(db);
+//   await makePostVariant(db, { workspaceId, postId });
+export async function makePostVariant(
+  db: Database,
+  values: Partial<typeof postVariants.$inferInsert> = {},
+) {
+  const workspaceId = values.workspaceId ?? (await makeWorkspace(db)).id;
+  const [variant] = await db
+    .insert(postVariants)
+    .values({
+      workspaceId,
+      postId: values.postId ?? (await makePost(db, { workspaceId })).id,
+      socialAccountId:
+        values.socialAccountId ??
+        (await makeSocialAccount(db, { workspaceId })).id,
+      caption: "Test caption",
+      ...values,
+    })
+    .returning();
+
+  if (!variant) throw new Error("The database did not return the new variant.");
+  return variant;
 }
