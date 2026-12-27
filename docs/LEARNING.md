@@ -142,3 +142,9 @@ _Not answered yet._
 Ben is in two workspaces. Why is his role not a column in the table of people?
 
 _Not answered yet._
+
+## Connected accounts: `packages/db/src/schema/social-accounts.ts`
+
+Acme changes its Instagram name. Why do we still find its 90 days of numbers?
+
+_Not answered yet._
