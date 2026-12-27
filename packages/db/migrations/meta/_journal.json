@@ -57,6 +57,13 @@
       "when": 1798363006688,
       "tag": "0007_create_posts_and_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798368452606,
+      "tag": "0008_create_metric_snapshots",
+      "breakpoints": true
     }
   ]
 }
