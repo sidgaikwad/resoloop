@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty-two stops through what is built today. At each stop you guess, run one command, and see
+Twenty-three stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1093,8 +1093,8 @@ that fills an empty database is called a **seed**.
 - [`packages/db/src/pretend.ts`](../packages/db/src/pretend.ts): the posts, and the numbers that are
   the same every time.
 - [`packages/db/src/seed.ts`](../packages/db/src/seed.ts): the program that saves pretend data. It
-  refuses every database that is not on your own computer. It does not save the posts yet, because
-  their tables do not exist.
+  refuses every database that is not on your own computer. You see the saved posts at stop 22, and
+  their views at stop 23.
 
 ## Stop 19. Who may do what
 
@@ -1407,6 +1407,75 @@ compares two columns together, here the workspace and the id, is a **composite f
   what the database refuses.
 - [Decision 17](decisions/0017-a-post-has-no-state-of-its-own.md): what happened when we saved the state
   with the post.
+
+## Stop 23. Which post was better?
+
+Demo Studio posted once a day for 90 days, and we counted the views of each post once a day. Post 1 is 90
+days old and has 4,859 views. Post 90 is from the last day and has 2,260.
+
+**Guess first.** Which of the two worked better?
+
+**Run it.** First add the new table and the counts. Running these again changes nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select platform_post_id as post, count(*) as days, max(value) as views_now, min(value) as after_first_day from metric_snapshots join post_variants v on v.id = post_variant_id where platform_post_id in ('pretend-1', 'pretend-90') group by platform_post_id order by platform_post_id"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+    post    | days | views_now | after_first_day
+------------+------+-----------+-----------------
+ pretend-1  |   90 |      4859 |            1944
+ pretend-90 |    1 |      2260 |            2260
+(2 rows)
+```
+
+Post 90. After its first day it had 2,260 views, and post 1 had only 1,944 at that age. We can say so
+because the count from 89 days ago is still there.
+
+</details>
+
+**Now try to cheat,** and give every post a million views:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "update metric_snapshots set value = 1000000"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ERROR:  A count is never changed. Add a new row instead.
+CONTEXT:  PL/pgSQL function refuse_to_change_a_count() line 3 at RAISE
+```
+
+This sentence is our own. We gave Postgres a small function that says no, and it runs before every change
+to this table. Adding and deleting rows still works.
+
+</details>
+
+One number at one moment is a **snapshot**. A table where rows are added and never changed is **append
+only**. A function that Postgres runs by itself, before or after something happens, is a **trigger**.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/metric-snapshots.ts`](../packages/db/src/schema/metric-snapshots.ts): the
+  table.
+- [`packages/db/migrations/0008_create_metric_snapshots.sql`](../packages/db/migrations/0008_create_metric_snapshots.sql):
+  the trigger, at the end.
+- [`packages/test-kit/src/metric-snapshots.test.ts`](../packages/test-kit/src/metric-snapshots.test.ts):
+  what the database refuses.
+- [Decision 18](decisions/0018-a-count-is-never-changed.md): why we keep every count, and what it costs.
 
 ## When you are done
 
