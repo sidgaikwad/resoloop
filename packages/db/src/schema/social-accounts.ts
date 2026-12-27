@@ -66,6 +66,9 @@ export const socialAccounts = pgTable(
       table.platform,
       table.platformUserId,
     ),
+    // The id alone is unique already. A variant of a post points to these two together, so it
+    // cannot go to the account of another workspace.
+    unique("social_accounts_workspace_and_id").on(table.workspaceId, table.id),
     check(
       "social_accounts_platform_known",
       sql`${table.platform} in ('instagram', 'youtube', 'x')`,
