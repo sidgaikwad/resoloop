@@ -10,7 +10,7 @@ type PretendPost = {
   views: number[];
 };
 
-const ONE_DAY = 24 * 60 * 60 * 1000;
+export const ONE_DAY = 24 * 60 * 60 * 1000;
 
 // Any number works here. Another one gives other views. With this one, post 17 is the best.
 const START = 2302;

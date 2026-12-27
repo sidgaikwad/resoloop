@@ -8,10 +8,12 @@ import type {
   WorkspaceId,
 } from "@resoloop/core/ids";
 import { readSettings } from "@resoloop/env";
+import { eq } from "drizzle-orm";
 import { connectToDatabase, type Database } from "./client.ts";
-import { pretendPosts } from "./pretend.ts";
+import { ONE_DAY, pretendPosts } from "./pretend.ts";
 import { mediaAssets } from "./schema/media-assets.ts";
 import { memberships } from "./schema/memberships.ts";
+import { metricSnapshots } from "./schema/metric-snapshots.ts";
 import { people } from "./schema/people.ts";
 import { postVariants } from "./schema/post-variants.ts";
 import { posts } from "./schema/posts.ts";
@@ -31,9 +33,9 @@ const VIDEO = "01900000-0000-7000-8000-000000000031" as MediaAssetId;
 const PICTURE = "01900000-0000-7000-8000-000000000032" as MediaAssetId;
 const BROKEN = "01900000-0000-7000-8000-000000000033" as MediaAssetId;
 const LAUNCH = "01900000-0000-7000-8000-000000009000" as PostId;
+const FIRST_DAILY = "01900000-0000-7000-8000-000000002001" as PostVariantId;
 
 // Pretend data, so every screen has something to show.
-// The numbers of the posts join it when their table exists. pretend.ts makes them already.
 export async function seedDatabase(db: Database, today: Date) {
   await db
     .insert(workspaces)
@@ -131,8 +133,18 @@ export async function seedDatabase(db: Database, today: Date) {
     ])
     .onConflictDoNothing();
 
+  // Tomorrow, the posts from today are still here with their old dates. The counts have to fit
+  // those. With new dates, all of them would be added a second time.
+  const [first] = await db
+    .select({ postedAt: postVariants.postedAt })
+    .from(postVariants)
+    .where(eq(postVariants.id, FIRST_DAILY));
+  const lastDay = first?.postedAt
+    ? new Date(first.postedAt.getTime() + 90 * ONE_DAY)
+    : today;
+
   // One post a day on Instagram, for 90 days. Nobody wrote real texts for them.
-  const daily = pretendPosts(today).map(({ postedAt }, i) => {
+  const daily = pretendPosts(lastDay).map(({ postedAt, views }, i) => {
     const number = String(i + 1).padStart(2, "0");
     return {
       postId: `01900000-0000-7000-8000-0000000010${number}` as PostId,
@@ -140,6 +152,7 @@ export async function seedDatabase(db: Database, today: Date) {
       name: `Pretend post ${i + 1}`,
       platformPostId: `pretend-${i + 1}`,
       postedAt,
+      views,
     };
   });
   await db
@@ -167,6 +180,26 @@ export async function seedDatabase(db: Database, today: Date) {
         postedAt,
         createdAt: postedAt,
       })),
+    )
+    .onConflictDoNothing();
+
+  // Their views, counted once a day. 4,095 rows. We use the UTC day for all of them.
+  await db
+    .insert(metricSnapshots)
+    .values(
+      daily.flatMap(({ variantId, postedAt, views }) =>
+        views.map((value, day) => {
+          const measuredAt = new Date(postedAt.getTime() + (day + 1) * ONE_DAY);
+          return {
+            workspaceId: DEMO_STUDIO,
+            postVariantId: variantId,
+            metric: "views" as const,
+            value,
+            measuredAt,
+            platformDay: measuredAt.toISOString().slice(0, 10),
+          };
+        }),
+      ),
     )
     .onConflictDoNothing();
 
