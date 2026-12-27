@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Database } from "@resoloop/db/client";
 import { mediaAssets } from "@resoloop/db/schema/media-assets";
 import { memberships } from "@resoloop/db/schema/memberships";
+import { metricSnapshots } from "@resoloop/db/schema/metric-snapshots";
 import { people } from "@resoloop/db/schema/people";
 import { postVariants } from "@resoloop/db/schema/post-variants";
 import { posts } from "@resoloop/db/schema/posts";
@@ -154,4 +155,38 @@ export async function makePostVariant(
 
   if (!variant) throw new Error("The database did not return the new variant.");
   return variant;
+}
+
+// 100 views, counted one day after posting. It makes a variant that is posted already. When you pass
+// one yourself, pass its workspace too.
+export async function makeMetricSnapshot(
+  db: Database,
+  values: Partial<typeof metricSnapshots.$inferInsert> = {},
+) {
+  const workspaceId = values.workspaceId ?? (await makeWorkspace(db)).id;
+  const postVariantId =
+    values.postVariantId ??
+    (
+      await makePostVariant(db, {
+        workspaceId,
+        status: "posted",
+        platformPostId: `test/${randomUUID()}`,
+        postedAt: new Date("2026-12-26T18:00:00Z"),
+      })
+    ).id;
+  const [snapshot] = await db
+    .insert(metricSnapshots)
+    .values({
+      workspaceId,
+      postVariantId,
+      metric: "views",
+      value: 100,
+      measuredAt: new Date("2026-12-27T18:00:00Z"),
+      platformDay: "2026-12-27",
+      ...values,
+    })
+    .returning();
+
+  if (!snapshot) throw new Error("The database did not return the new count.");
+  return snapshot;
 }
