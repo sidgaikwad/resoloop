@@ -9,6 +9,7 @@
     "./schema/jobs": "./src/schema/jobs.ts",
     "./schema/media-assets": "./src/schema/media-assets.ts",
     "./schema/memberships": "./src/schema/memberships.ts",
+    "./schema/metric-snapshots": "./src/schema/metric-snapshots.ts",
     "./schema/people": "./src/schema/people.ts",
     "./schema/post-variants": "./src/schema/post-variants.ts",
     "./schema/posts": "./src/schema/posts.ts",
