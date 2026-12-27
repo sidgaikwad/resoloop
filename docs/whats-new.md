@@ -1,24 +1,27 @@
 # What is new since the last tour
 
-One thing: we have 90 days of pretend posts and views, and they are the same every time. It takes about
-3 minutes to see it.
+One thing: the database knows people now, and what each one may do in which workspace. It takes about
+5 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                        | Answer                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------- |
-| What is it?                     | One pretend creator, with 90 posts and 4,095 counts of their views     |
-| Why do we need it?              | Instagram is not connected yet, so every page would be empty           |
-| Why the same every time?        | A test can say "post 17 is the best", and it is still true tomorrow    |
-| Does it reach real customers?   | No. The program that saves pretend data only accepts your own computer |
-| Can I see the posts in the app? | Not yet. They have no tables. Those are next                           |
+| Question                             | Answer                                                            |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| What is new?                         | Two tables, `people` and `memberships`                            |
+| What is a membership?                | One row that says: this person, in this workspace, with this role |
+| Why is the role not with the person? | Ben is an editor in one workspace, and the owner of another       |
+| Which roles are there?               | Owner, editor, approver and viewer                                |
+| Does anything check them?            | Not yet. First we need login, so we know who is asking            |
 
-**Added:** `pnpm db:pretend`, which shows the numbers and saves nothing, and four tests.
+**Added:** [decision 14](decisions/0014-a-role-belongs-to-a-membership.md), three pretend people, two
+factories for tests, and six tests of what the database refuses.
 
-**Not changed:** the API, the addresses and the tables.
+**Changed:** run `pnpm db:migrate` once, because there are two new tables. Your data stays as it is.
+
+**Not changed:** the API and its addresses.
 
 ## See it
 
-Do [stop 18 of the tour](tour.md#stop-18-views-that-we-invented).
+Do [stop 19 of the tour](tour.md#stop-19-who-may-do-what).
