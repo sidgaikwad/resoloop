@@ -7,6 +7,8 @@
     "./migrate": "./src/migrate.ts",
     "./schema/idempotency-keys": "./src/schema/idempotency-keys.ts",
     "./schema/jobs": "./src/schema/jobs.ts",
+    "./schema/memberships": "./src/schema/memberships.ts",
+    "./schema/people": "./src/schema/people.ts",
     "./schema/workspaces": "./src/schema/workspaces.ts"
   },
   "scripts": {
