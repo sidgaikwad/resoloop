@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty-one stops through what is built today. At each stop you guess, run one command, and see
+Twenty-two stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1316,6 +1316,97 @@ The place of a file in the storage is called its **storage key**. A rule like th
   the database refuses.
 - [Decision 16](decisions/0016-a-file-has-a-row-before-it-arrives.md): why the row comes first, with
   the upload we broke.
+
+## Stop 22. Two posted, one failed
+
+Demo Studio had one idea: "We launched our app today". It went to three accounts, each with its own text.
+Instagram and YouTube worked. X did not, because that account has to connect again.
+
+**Guess first.** Somebody sends it to X again, and now it works. How many rows in the database change?
+
+**Run it.** First add the two new tables and the pretend posts. Running these again changes nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+Look at the three:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select platform, v.status, caption from post_variants v join social_accounts a on a.id = social_account_id join posts p on p.id = post_id where idea = 'We launched our app today' order by platform"
+```
+
+Now act as if X worked the second time, and count how many are posted. `rollback` at the end takes it
+back, so you can run this as often as you like:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "begin; update post_variants set status = 'posted', platform_post_id = 'pretend-again', posted_at = now() where status = 'failed'; select idea, count(*) filter (where status = 'posted') || ' of ' || count(*) as posted from posts p join post_variants on post_id = p.id where idea = 'We launched our app today' group by p.id; rollback"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ platform  | status |                        caption
+-----------+--------+-------------------------------------------------------
+ instagram | posted | Our app is live! Here is a 45-second look at it.
+ x         | failed | Our app is live.
+ youtube   | posted | The full story: why we built it, and what comes next.
+(3 rows)
+```
+
+```
+BEGIN
+UPDATE 1
+           idea            | posted
+---------------------------+--------
+ We launched our app today | 3 of 3
+(1 row)
+
+ROLLBACK
+```
+
+`UPDATE 1`: one row. Instagram and YouTube were not touched. Nobody changed the post either, and still the
+answer went from "2 of 3" to "3 of 3", because it is counted from the three rows each time.
+
+</details>
+
+**Now try to cheat,** and move the one for X to the workspace "Ben's own":
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "update post_variants set workspace_id = '01900000-0000-7000-8000-000000000002' where status = 'failed'"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ERROR:  insert or update on table "post_variants" violates foreign key constraint "post_variants_post_of_this_workspace"
+DETAIL:  Key (workspace_id, post_id)=(01900000-0000-7000-8000-000000000002, 01900000-0000-7000-8000-000000009000) is not present in table "posts".
+```
+
+Postgres refuses, because the post belongs to Demo Studio. In the same way, a post can never go out on
+the account of another customer.
+
+</details>
+
+One version of an idea, for one account, is a **variant**. Its text is the **caption**. A foreign key that
+compares two columns together, here the workspace and the id, is a **composite foreign key**.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/posts.ts`](../packages/db/src/schema/posts.ts): the idea, and why it has no
+  state.
+- [`packages/db/src/schema/post-variants.ts`](../packages/db/src/schema/post-variants.ts): what goes out,
+  and what the database compares.
+- [`packages/test-kit/src/posts.test.ts`](../packages/test-kit/src/posts.test.ts): trying X again, and
+  what the database refuses.
+- [Decision 17](decisions/0017-a-post-has-no-state-of-its-own.md): what happened when we saved the state
+  with the post.
 
 ## When you are done
 
