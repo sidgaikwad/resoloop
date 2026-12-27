@@ -8,4 +8,6 @@ export type WorkspaceId = Id<"workspace">;
 export type PersonId = Id<"person">;
 export type SocialAccountId = Id<"social-account">;
 export type MediaAssetId = Id<"media-asset">;
+export type PostId = Id<"post">;
+export type PostVariantId = Id<"post-variant">;
 export type JobId = Id<"job">;
