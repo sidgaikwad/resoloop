@@ -148,3 +148,9 @@ _Not answered yet._
 Acme changes its Instagram name. Why do we still find its 90 days of numbers?
 
 _Not answered yet._
+
+## Videos and pictures: `packages/db/src/schema/media-assets.ts`
+
+An upload breaks at 80%. Why is it good that its row was written before it started?
+
+_Not answered yet._
