@@ -10,6 +10,8 @@
     "./schema/media-assets": "./src/schema/media-assets.ts",
     "./schema/memberships": "./src/schema/memberships.ts",
     "./schema/people": "./src/schema/people.ts",
+    "./schema/post-variants": "./src/schema/post-variants.ts",
+    "./schema/posts": "./src/schema/posts.ts",
     "./schema/social-accounts": "./src/schema/social-accounts.ts",
     "./schema/workspaces": "./src/schema/workspaces.ts"
   },
