@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import type { Database } from "@resoloop/db/client";
+import { mediaAssets } from "@resoloop/db/schema/media-assets";
 import { memberships } from "@resoloop/db/schema/memberships";
 import { people } from "@resoloop/db/schema/people";
 import { socialAccounts } from "@resoloop/db/schema/social-accounts";
@@ -79,4 +81,30 @@ export async function makeSocialAccount(
 
   if (!account) throw new Error("The database did not return the new account.");
   return account;
+}
+
+// A video of 45 seconds that is ready to post. There is only the row, and no file in the storage.
+export async function makeMediaAsset(
+  db: Database,
+  values: Partial<typeof mediaAssets.$inferInsert> = {},
+) {
+  const [asset] = await db
+    .insert(mediaAssets)
+    .values({
+      workspaceId: values.workspaceId ?? (await makeWorkspace(db)).id,
+      kind: "video",
+      storageKey: `test/${randomUUID()}`,
+      status: "ready",
+      sizeBytes: 12_000_000,
+      width: 1080,
+      height: 1920,
+      codec: "h264",
+      contentHash: "test-hash",
+      durationMs: 45_000,
+      ...values,
+    })
+    .returning();
+
+  if (!asset) throw new Error("The database did not return the new file.");
+  return asset;
 }
