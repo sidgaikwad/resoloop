@@ -29,6 +29,13 @@
       "when": 1798295176884,
       "tag": "0003_cancel_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798332834976,
+      "tag": "0004_create_people_and_memberships",
+      "breakpoints": true
     }
   ]
 }
