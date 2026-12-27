@@ -1,6 +1,7 @@
 import type { Database } from "@resoloop/db/client";
 import { memberships } from "@resoloop/db/schema/memberships";
 import { people } from "@resoloop/db/schema/people";
+import { socialAccounts } from "@resoloop/db/schema/social-accounts";
 import { workspaces } from "@resoloop/db/schema/workspaces";
 
 // Saves a workspace in one line. Pass only the values your test cares about:
@@ -54,4 +55,28 @@ export async function makeMembership(
   if (!membership)
     throw new Error("The database did not return the new membership.");
   return membership;
+}
+
+// Connects a pretend Instagram account. Each one gets another number, as on the real Instagram.
+let accounts = 0;
+
+export async function makeSocialAccount(
+  db: Database,
+  values: Partial<typeof socialAccounts.$inferInsert> = {},
+) {
+  accounts++;
+  const [account] = await db
+    .insert(socialAccounts)
+    .values({
+      workspaceId: values.workspaceId ?? (await makeWorkspace(db)).id,
+      platform: "instagram",
+      platformUserId: `test-account-${accounts}`,
+      handle: "test.account",
+      scopes: [],
+      ...values,
+    })
+    .returning();
+
+  if (!account) throw new Error("The database did not return the new account.");
+  return account;
 }
