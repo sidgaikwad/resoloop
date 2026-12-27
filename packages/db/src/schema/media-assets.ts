@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { workspaces } from "./workspaces.ts";
@@ -64,6 +65,9 @@ export const mediaAssets = pgTable(
       .defaultNow(),
   },
   (table) => [
+    // The id alone is unique already. A variant of a post points to these two together, so it
+    // cannot use a video of another workspace.
+    unique("media_assets_workspace_and_id").on(table.workspaceId, table.id),
     check("media_assets_kind_known", sql`${table.kind} in ('video', 'image')`),
     check(
       "media_assets_status_known",
