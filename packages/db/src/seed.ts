@@ -5,6 +5,7 @@ import type {
   PostId,
   PostVariantId,
   SocialAccountId,
+  SuggestionId,
   WorkspaceId,
 } from "@resoloop/core/ids";
 import { readSettings } from "@resoloop/env";
@@ -18,6 +19,8 @@ import { people } from "./schema/people.ts";
 import { postVariants } from "./schema/post-variants.ts";
 import { posts } from "./schema/posts.ts";
 import { socialAccounts } from "./schema/social-accounts.ts";
+import { suggestionEvidence } from "./schema/suggestion-evidence.ts";
+import { suggestions } from "./schema/suggestions.ts";
 import { workspaces } from "./schema/workspaces.ts";
 
 // Always the same ids, so running this twice does not make a second one of anything.
@@ -33,7 +36,16 @@ const VIDEO = "01900000-0000-7000-8000-000000000031" as MediaAssetId;
 const PICTURE = "01900000-0000-7000-8000-000000000032" as MediaAssetId;
 const BROKEN = "01900000-0000-7000-8000-000000000033" as MediaAssetId;
 const LAUNCH = "01900000-0000-7000-8000-000000009000" as PostId;
-const FIRST_DAILY = "01900000-0000-7000-8000-000000002001" as PostVariantId;
+const AFTER_LAUNCH = "01900000-0000-7000-8000-000000009001" as PostId;
+const SAID_YES = "01900000-0000-7000-8000-000000000041" as SuggestionId;
+const SAID_NO = "01900000-0000-7000-8000-000000000042" as SuggestionId;
+const NOT_ANSWERED = "01900000-0000-7000-8000-000000000043" as SuggestionId;
+
+// The variant of one of the 90 daily posts. The first one is number 1.
+function dailyVariant(number: number) {
+  const twoDigits = String(number).padStart(2, "0");
+  return `01900000-0000-7000-8000-0000000020${twoDigits}` as PostVariantId;
+}
 
 // Pretend data, so every screen has something to show.
 export async function seedDatabase(db: Database, today: Date) {
@@ -138,7 +150,7 @@ export async function seedDatabase(db: Database, today: Date) {
   const [first] = await db
     .select({ postedAt: postVariants.postedAt })
     .from(postVariants)
-    .where(eq(postVariants.id, FIRST_DAILY));
+    .where(eq(postVariants.id, dailyVariant(1)));
   const lastDay = first?.postedAt
     ? new Date(first.postedAt.getTime() + 90 * ONE_DAY)
     : today;
@@ -148,7 +160,7 @@ export async function seedDatabase(db: Database, today: Date) {
     const number = String(i + 1).padStart(2, "0");
     return {
       postId: `01900000-0000-7000-8000-0000000010${number}` as PostId,
-      variantId: `01900000-0000-7000-8000-0000000020${number}` as PostVariantId,
+      variantId: dailyVariant(i + 1),
       name: `Pretend post ${i + 1}`,
       platformPostId: `pretend-${i + 1}`,
       postedAt,
@@ -242,6 +254,83 @@ export async function seedDatabase(db: Database, today: Date) {
         status: "failed",
       },
     ])
+    .onConflictDoNothing();
+
+  // Three suggestions, as if we made them right after the last count. Nothing makes real ones yet.
+  // For the first one, we act as if the posts 1 and 90 were about the launch.
+  //
+  // One transaction, because Postgres refuses a suggestion that has no evidence when it ends.
+  const made = { workspaceId: DEMO_STUDIO, createdAt: lastDay };
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(suggestions)
+      .values([
+        {
+          ...made,
+          id: SAID_YES,
+          socialAccountId: INSTAGRAM,
+          idea: "Post about your launch again",
+          reason: "Your launch posts do better than your normal ones.",
+          confidence: "medium",
+          status: "accepted",
+          answeredAt: today,
+        },
+        {
+          ...made,
+          id: SAID_NO,
+          socialAccountId: YOUTUBE,
+          idea: "Make a longer video about post 17",
+          reason: "It has more views than all your other posts.",
+          confidence: "low",
+          status: "rejected",
+          rejectReason: "No time this week.",
+          answeredAt: today,
+        },
+        {
+          ...made,
+          id: NOT_ANSWERED,
+          socialAccountId: INSTAGRAM,
+          idea: "Make a second part of post 12",
+          reason: "It is your second best post.",
+          confidence: "low",
+        },
+      ])
+      .onConflictDoNothing();
+
+    const basedOn = (suggestionId: SuggestionId, post: number) => ({
+      workspaceId: DEMO_STUDIO,
+      suggestionId,
+      postVariantId: dailyVariant(post),
+    });
+    await tx
+      .insert(suggestionEvidence)
+      .values([
+        basedOn(SAID_YES, 1),
+        basedOn(SAID_YES, 90),
+        basedOn(SAID_NO, 17),
+        basedOn(NOT_ANSWERED, 12),
+      ])
+      .onConflictDoNothing();
+  });
+
+  // Ana said yes to the first one, and made it hers with other words. It is still a draft.
+  await db
+    .insert(posts)
+    .values({
+      id: AFTER_LAUNCH,
+      workspaceId: DEMO_STUDIO,
+      suggestionId: SAID_YES,
+      idea: "Our launch, one week later",
+    })
+    .onConflictDoNothing();
+  await db
+    .insert(postVariants)
+    .values({
+      workspaceId: DEMO_STUDIO,
+      postId: AFTER_LAUNCH,
+      socialAccountId: INSTAGRAM,
+      caption: "One week ago we launched our app. Here is what happened.",
+    })
     .onConflictDoNothing();
 }
 
