@@ -17,6 +17,7 @@ const MAY_USE = {
   // One folder for each topic. A topic may open the connection and touch
   // its own tables, and nobody else's.
   workspaces: ["core", "validators", "db/client", "db/schema/workspaces"],
+  analytics: ["core", "db/client", "db/schema/metric-snapshots"],
   // The API may open the connection, but it touches no table.
   // It asks the folder of that topic instead.
   api: [
@@ -43,6 +44,7 @@ const TESTS_MAY_ALSO_USE = {
   // One test reads the description the client was made from, to see it is still true.
   api: ["test-kit", "db", "api-client"],
   workspaces: ["test-kit"],
+  analytics: ["test-kit"],
   idempotency: ["test-kit", "db"],
   jobs: ["test-kit", "db"],
 };
@@ -57,7 +59,7 @@ const TESTS_MAY_ALSO_USE = {
 //   adapters     The outside: the database now, Instagram, YouTube and X later.
 //
 // "folders" says which of the folders its topic may use, a layer may use too.
-const TOPICS = ["workspaces"];
+const TOPICS = ["workspaces", "analytics"];
 const LAYERS = {
   domain: { folders: ["core", "validators"], layers: [] },
   application: { folders: ["core", "validators"], layers: ["domain"] },
