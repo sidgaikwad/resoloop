@@ -172,3 +172,9 @@ _Not answered yet._
 The app says "your launch posts do better". Why do we save which posts, and not only the sentence?
 
 _Not answered yet._
+
+## New views: `packages/analytics/src/domain/growth.ts`
+
+Nobody looked at a post for one day. Why do we still know all of its views, and what do we not know anymore?
+
+_Not answered yet._
