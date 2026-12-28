@@ -30,6 +30,139 @@ flowchart LR
 A dotted line is ready but not used yet. Redis and file storage start with the others, and
 nothing uses them yet.
 
+## The tables, and how they connect
+
+<!-- tables:start -->
+
+```mermaid
+erDiagram
+  workspaces ||--o{ media_assets : "uploaded"
+  workspaces ||--o{ memberships : "has"
+  people ||--o{ memberships : "is in"
+  post_variants ||--o{ metric_snapshots : "is counted in"
+  posts ||--o{ post_variants : "goes out as"
+  social_accounts ||--o{ post_variants : "shows"
+  media_assets |o--o{ post_variants : "is used in"
+  workspaces ||--o{ posts : "wrote"
+  suggestions |o--o{ posts : "became"
+  workspaces ||--o{ social_accounts : "connected"
+  suggestions ||--o{ suggestion_evidence : "is based on"
+  post_variants ||--o{ suggestion_evidence : "is the proof in"
+  social_accounts ||--o{ suggestions : "gets"
+  idempotency_keys {
+    uuid key PK
+    text fingerprint
+    jsonb answer
+    timestamptz created_at
+  }
+  jobs {
+    uuid id PK
+    text kind
+    jsonb items
+    integer total
+    integer done
+    text status
+    timestamptz created_at
+  }
+  media_assets {
+    uuid id PK
+    uuid workspace_id FK
+    text kind
+    text storage_key
+    text status
+    bigint size_bytes
+    integer width
+    integer height
+    text codec
+    text content_hash
+    integer duration_ms
+    timestamptz created_at
+  }
+  memberships {
+    uuid workspace_id PK, FK
+    uuid person_id PK, FK
+    text role
+    timestamptz created_at
+  }
+  metric_snapshots {
+    uuid workspace_id FK
+    uuid post_variant_id PK, FK
+    text metric PK
+    bigint value
+    timestamptz measured_at PK
+    date platform_day
+  }
+  people {
+    uuid id PK
+    text name
+    timestamptz created_at
+  }
+  post_variants {
+    uuid id PK
+    uuid workspace_id FK
+    uuid post_id FK
+    uuid social_account_id FK
+    uuid media_asset_id FK
+    text title
+    text caption
+    text status
+    text platform_post_id
+    timestamptz posted_at
+    timestamptz created_at
+  }
+  posts {
+    uuid id PK
+    uuid workspace_id FK
+    text idea
+    uuid suggestion_id FK
+    timestamptz created_at
+  }
+  social_accounts {
+    uuid id PK
+    uuid workspace_id FK
+    text platform
+    text platform_user_id
+    text handle
+    text status
+    text[] scopes
+    timestamptz created_at
+  }
+  suggestion_evidence {
+    uuid workspace_id FK
+    uuid suggestion_id PK, FK
+    uuid post_variant_id PK, FK
+  }
+  suggestions {
+    uuid id PK
+    uuid workspace_id FK
+    uuid social_account_id FK
+    text idea
+    text reason
+    text confidence
+    text status
+    text reject_reason
+    timestamptz answered_at
+    timestamptz created_at
+  }
+  workspaces {
+    uuid id PK
+    text name
+    timestamptz created_at
+  }
+```
+
+<!-- tables:end -->
+
+How to read it:
+
+- **PK** is the key of the table. No two rows have the same one.
+- **FK** points to a row in another table. Postgres refuses a row that points to nothing.
+- **A line** goes from one row to many. One post goes out as many variants, and each variant belongs to one
+  post.
+- **A circle at the first table** means that it may be empty: a post can exist without a suggestion.
+
+`jobs` and `idempotency_keys` stand alone, because they only remember work.
+
 ## The parts
 
 | Folder                       | What it does                                                                 | May use                                                                                        |
