@@ -21,6 +21,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
+    "@resoloop/core": "workspace:*",
     "@resoloop/db": "workspace:*",
     "@resoloop/env": "workspace:*",
     "drizzle-orm": "catalog:"

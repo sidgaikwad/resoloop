@@ -595,6 +595,9 @@ importers:
 
   packages/test-kit:
     dependencies:
+      '@resoloop/core':
+        specifier: workspace:*
+        version: link:../core
       '@resoloop/db':
         specifier: workspace:*
         version: link:../db
