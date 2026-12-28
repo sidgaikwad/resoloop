@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty-three stops through what is built today. At each stop you guess, run one command, and see
+Twenty-four stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1476,6 +1476,103 @@ only**. A function that Postgres runs by itself, before or after something happe
 - [`packages/test-kit/src/metric-snapshots.test.ts`](../packages/test-kit/src/metric-snapshots.test.ts):
   what the database refuses.
 - [Decision 18](decisions/0018-a-count-is-never-changed.md): why we keep every count, and what it costs.
+
+## Stop 24. What is this suggestion based on?
+
+The app told Demo Studio three things to do. One of them: "Post about your launch again. Your launch posts do
+better than your normal ones." These are pretend suggestions, because nothing makes real ones yet.
+
+**Guess first.** We try to save a suggestion that is based on no post at all: "Post more. Trust me." What does
+the database do?
+
+**Run it.** First add the new tables and the suggestions. Running these again changes nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+Look at the three, and at what came of them:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select s.idea as we_suggested, s.status as answer, reject_reason as why_not, p.idea as became from suggestions s left join posts p on p.suggestion_id = s.id order by s.id"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+           we_suggested            |  answer  |      why_not       |           became
+-----------------------------------+----------+--------------------+----------------------------
+ Post about your launch again      | accepted |                    | Our launch, one week later
+ Make a longer video about post 17 | rejected | No time this week. |
+ Make a second part of post 12     | open     |                    |
+(3 rows)
+```
+
+A yes, a no with its reason, and one that waits. Ana used other words for the first one. Hers are in her
+post, and ours are still in the suggestion.
+
+</details>
+
+Now ask which posts the first one is based on:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select platform_post_id as post, min(value) as views_after_first_day from suggestions s join suggestion_evidence e on e.suggestion_id = s.id join metric_snapshots m on m.post_variant_id = e.post_variant_id join post_variants v on v.id = e.post_variant_id where s.idea = 'Post about your launch again' group by platform_post_id order by platform_post_id"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+    post    | views_after_first_day
+------------+-----------------------
+ pretend-1  |                  1944
+ pretend-90 |                  2260
+(2 rows)
+```
+
+Two posts, with 1,944 and 2,260 views after their first day. The middle one of all 90 posts had 262. So the
+sentence is not just a claim: anybody can check it. (We act as if these two were about the launch.)
+
+</details>
+
+**Now your guess.** Save one that is based on nothing:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "insert into suggestions (workspace_id, social_account_id, idea, reason, confidence) select workspace_id, id, 'Post more', 'Trust me', 'high' from social_accounts where platform_user_id = 'pretend-instagram'"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ERROR:  A suggestion needs at least one post as evidence.
+CONTEXT:  PL/pgSQL function refuse_a_suggestion_without_evidence() line 4 at RAISE
+```
+
+It is not saved. Later an AI model writes these sentences, and it can name a post that does not exist. Then
+Postgres refuses it as well.
+
+</details>
+
+The posts behind a suggestion are its **evidence**. A rule that Postgres checks only when the transaction ends
+is **deferred**. It has to wait here, because the suggestion is saved first and its evidence second.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/suggestions.ts`](../packages/db/src/schema/suggestions.ts): the suggestion and the
+  answer.
+- [`packages/db/src/schema/suggestion-evidence.ts`](../packages/db/src/schema/suggestion-evidence.ts): which
+  posts it is based on.
+- [`packages/db/migrations/0009_create_suggestions.sql`](../packages/db/migrations/0009_create_suggestions.sql):
+  the rule about evidence, at the end.
+- [`packages/test-kit/src/suggestions.test.ts`](../packages/test-kit/src/suggestions.test.ts): what the
+  database refuses.
+- [Decision 19](decisions/0019-no-evidence-no-suggestion.md): why, and what this does not catch.
 
 ## When you are done
 
