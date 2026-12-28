@@ -10,4 +10,5 @@ export type SocialAccountId = Id<"social-account">;
 export type MediaAssetId = Id<"media-asset">;
 export type PostId = Id<"post">;
 export type PostVariantId = Id<"post-variant">;
+export type SuggestionId = Id<"suggestion">;
 export type JobId = Id<"job">;
