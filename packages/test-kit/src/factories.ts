@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { PostVariantId } from "@resoloop/core/ids";
 import type { Database } from "@resoloop/db/client";
 import { mediaAssets } from "@resoloop/db/schema/media-assets";
 import { memberships } from "@resoloop/db/schema/memberships";
@@ -7,6 +8,8 @@ import { people } from "@resoloop/db/schema/people";
 import { postVariants } from "@resoloop/db/schema/post-variants";
 import { posts } from "@resoloop/db/schema/posts";
 import { socialAccounts } from "@resoloop/db/schema/social-accounts";
+import { suggestionEvidence } from "@resoloop/db/schema/suggestion-evidence";
+import { suggestions } from "@resoloop/db/schema/suggestions";
 import { workspaces } from "@resoloop/db/schema/workspaces";
 
 // Saves a workspace in one line. Pass only the values your test cares about:
@@ -189,4 +192,53 @@ export async function makeMetricSnapshot(
 
   if (!snapshot) throw new Error("The database did not return the new count.");
   return snapshot;
+}
+
+// Nobody answered it yet. It is based on one post with 100 views, which it makes too. Pass other posts
+// with "evidence", and their workspace:
+//
+//   const { postVariantId, workspaceId } = await makeMetricSnapshot(db, { value: 2260 });
+//   await makeSuggestion(db, { workspaceId, evidence: [postVariantId] });
+export async function makeSuggestion(
+  db: Database,
+  {
+    evidence,
+    ...values
+  }: Partial<typeof suggestions.$inferInsert> & {
+    evidence?: PostVariantId[];
+  } = {},
+) {
+  const workspaceId = values.workspaceId ?? (await makeWorkspace(db)).id;
+  const socialAccountId =
+    values.socialAccountId ?? (await makeSocialAccount(db, { workspaceId })).id;
+  const postVariantIds = evidence ?? [
+    (await makeMetricSnapshot(db, { workspaceId })).postVariantId,
+  ];
+
+  // Both or nothing. Postgres refuses a suggestion that has no evidence when the transaction ends.
+  return db.transaction(async (tx) => {
+    const [suggestion] = await tx
+      .insert(suggestions)
+      .values({
+        workspaceId,
+        socialAccountId,
+        idea: "Test idea",
+        reason: "Test reason",
+        confidence: "low",
+        ...values,
+      })
+      .returning();
+    if (!suggestion)
+      throw new Error("The database did not return the new suggestion.");
+
+    if (postVariantIds.length > 0)
+      await tx.insert(suggestionEvidence).values(
+        postVariantIds.map((postVariantId) => ({
+          workspaceId,
+          suggestionId: suggestion.id,
+          postVariantId,
+        })),
+      );
+    return suggestion;
+  });
 }
