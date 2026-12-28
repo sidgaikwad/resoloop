@@ -1,13 +1,15 @@
-import type { PostId, WorkspaceId } from "@resoloop/core/ids";
+import type { PostId, SuggestionId, WorkspaceId } from "@resoloop/core/ids";
 import { sql } from "drizzle-orm";
 import {
   check,
+  foreignKey,
   pgTable,
   text,
   timestamp,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { suggestions } from "./suggestions.ts";
 import { workspaces } from "./workspaces.ts";
 
 // One row for each idea, such as "We launched our app today". What really goes out is in
@@ -34,6 +36,10 @@ export const posts = pgTable(
     // In the words of the person who had it. Only the workspace sees it, and it is never posted.
     idea: text("idea").notNull(),
 
+    // The suggestion it came from. Empty when somebody had the idea without us. With this, we can
+    // ask in four weeks whether our suggestions brought more views than their own ideas.
+    suggestionId: uuid("suggestion_id").$type<SuggestionId>(),
+
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -43,6 +49,12 @@ export const posts = pgTable(
     // belong to a post of another workspace. It also makes "the newest posts of this workspace"
     // fast.
     unique("posts_workspace_and_id").on(table.workspaceId, table.id),
+    // Without a suggestion, Postgres has nothing to compare and skips this one.
+    foreignKey({
+      name: "posts_suggestion_of_this_workspace",
+      columns: [table.workspaceId, table.suggestionId],
+      foreignColumns: [suggestions.workspaceId, suggestions.id],
+    }),
     check("posts_idea_not_empty", sql`btrim(${table.idea}) <> ''`),
   ],
 );
