@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty-four stops through what is built today. At each stop you guess, run one command, and see
+Twenty-five stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1573,6 +1573,88 @@ is **deferred**. It has to wait here, because the suggestion is saved first and 
 - [`packages/test-kit/src/suggestions.test.ts`](../packages/test-kit/src/suggestions.test.ts): what the
   database refuses.
 - [Decision 19](decisions/0019-no-evidence-no-suggestion.md): why, and what this does not catch.
+
+## Stop 25. What if we missed a day?
+
+A platform says "3,809 views", and never "699 new ones". So we save the total, and take the total before away
+from it.
+
+**Guess first.** On the second day our program was off, so nobody looked at post 1. It got 1,166 views that
+day. Are they gone from our numbers?
+
+**Run it.** First with all four looks. Your dates can be others, and the numbers are the same:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select to_char(measured_at, 'DD Mon') as we_looked, total, total - lag(total) over (order by measured_at) as new from (select measured_at, value as total, row_number() over (order by measured_at) as look from metric_snapshots join post_variants v on v.id = post_variant_id where platform_post_id = 'pretend-1' and metric = 'views') counts where look in (1, 2, 3, 4)"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ we_looked | total | new
+-----------+-------+------
+ 29 Sep    |  1944 |
+ 30 Sep    |  3110 | 1166
+ 01 Oct    |  3809 |  699
+ 02 Oct    |  4229 |  420
+(4 rows)
+```
+
+The first line has no "new", because there is nothing before it.
+
+</details>
+
+Now act as if the second look never happened:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select to_char(measured_at, 'DD Mon') as we_looked, total, total - lag(total) over (order by measured_at) as new from (select measured_at, value as total, row_number() over (order by measured_at) as look from metric_snapshots join post_variants v on v.id = post_variant_id where platform_post_id = 'pretend-1' and metric = 'views') counts where look in (1, 3, 4)"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ we_looked | total | new
+-----------+-------+------
+ 29 Sep    |  1944 |
+ 01 Oct    |  3809 | 1865
+ 02 Oct    |  4229 |  420
+(3 rows)
+```
+
+Not gone. 1,865 is 1,166 and 699 together. We only do not know anymore how many came on which of the two
+days.
+
+</details>
+
+This only reads, so nothing in your database changed. The app does the same in TypeScript. No screen shows
+it yet, but its tests do:
+
+```bash
+pnpm --filter @resoloop/analytics test
+```
+
+<details>
+<summary>What you should see</summary>
+
+Near the end: `Tests  10 passed (10)`. One of them is called "a missed look makes one longer step, and loses
+nothing".
+
+</details>
+
+A number that says how many there are so far, and not how many are new, is a **cumulative counter**. In SQL,
+`lag` gives the value from the row before.
+
+**Where it is written.**
+
+- [`packages/analytics/src/domain/growth.ts`](../packages/analytics/src/domain/growth.ts): what is new between
+  two looks, and why it can be below zero.
+- [`packages/analytics/src/adapters/metric-snapshot-table.ts`](../packages/analytics/src/adapters/metric-snapshot-table.ts):
+  reading the totals of one post.
+- [`packages/analytics/src/index.test.ts`](../packages/analytics/src/index.test.ts): a missed look, and a
+  stranger who knows the id of the post.
+- [Decision 20](decisions/0020-new-views-are-worked-out.md): what we would lose with only the new views.
 
 ## When you are done
 
