@@ -20,6 +20,8 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@resoloop/core": "workspace:*"
+    "@resoloop/core": "workspace:*",
+    "@resoloop/db": "workspace:*",
+    "drizzle-orm": "catalog:"
   }
 }

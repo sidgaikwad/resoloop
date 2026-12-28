@@ -355,6 +355,12 @@ importers:
       '@resoloop/core':
         specifier: workspace:*
         version: link:../core
+      '@resoloop/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
     devDependencies:
       '@resoloop/eslint-config':
         specifier: workspace:*
