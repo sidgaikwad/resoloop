@@ -1,29 +1,25 @@
 # What is new since the last tour
 
-One thing: the database can remember what the app suggested, which posts that was based on, and what you said
-to it. It takes about 5 minutes to see it.
+One thing: the app can work out how many views are new since the last look, also when a look was missed. It
+takes about 3 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                                           | Answer                                                |
-| -------------------------------------------------- | ----------------------------------------------------- |
-| What is new?                                       | Two tables, `suggestions` and `suggestion_evidence`   |
-| "Your launch posts do better." Who says so?        | The rows next to it: post 1 and post 90               |
-| Can a suggestion be based on nothing?              | No. Postgres refuses it                               |
-| Ana says no. What do we keep?                      | The no, and her reason: "No time this week."          |
-| Ana says yes. How do we know later if it was good? | Her post knows the suggestion, and we count its views |
-| Are these real suggestions?                        | Not yet. The app makes them in part 13 of the plan    |
+| Question                                     | Answer                                                         |
+| -------------------------------------------- | -------------------------------------------------------------- |
+| What is new?                                 | A folder, `packages/analytics`, for everything about numbers   |
+| What does a platform tell us?                | Only the total so far: "3,809 views"                           |
+| How do we know what is new?                  | This total minus the one before                                |
+| Our program was off for a day. What is lost? | No views. Only how many came on which of the two days          |
+| Can "new" be below zero?                     | Yes. A platform takes fake views away, or a like is taken back |
+| Can a customer see the numbers of another?   | No, not even when they know the id of the post                 |
 
-**Added:** [decision 19](decisions/0019-no-evidence-no-suggestion.md), three pretend suggestions, a factory for
-tests, and 18 tests.
+**Added:** [decision 20](decisions/0020-new-views-are-worked-out.md), and 10 tests.
 
-**Changed:** `posts` has one more column, `suggestion_id`. Run `pnpm db:migrate` and `pnpm db:seed` once. Your
-data stays as it is.
-
-**Not changed:** the API and its addresses.
+**Not changed:** the tables, your data, the API and its addresses. There is nothing to migrate.
 
 ## See it
 
-Do [stop 24 of the tour](tour.md#stop-24-what-is-this-suggestion-based-on).
+Do [stop 25 of the tour](tour.md#stop-25-what-if-we-missed-a-day).
