@@ -166,3 +166,9 @@ _Not answered yet._
 Post 1 has more views than post 90. How do we know that post 90 worked better?
 
 _Not answered yet._
+
+## Suggestions: `packages/db/src/schema/suggestion-evidence.ts`
+
+The app says "your launch posts do better". Why do we save which posts, and not only the sentence?
+
+_Not answered yet._
