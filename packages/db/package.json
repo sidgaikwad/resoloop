@@ -14,6 +14,8 @@
     "./schema/post-variants": "./src/schema/post-variants.ts",
     "./schema/posts": "./src/schema/posts.ts",
     "./schema/social-accounts": "./src/schema/social-accounts.ts",
+    "./schema/suggestion-evidence": "./src/schema/suggestion-evidence.ts",
+    "./schema/suggestions": "./src/schema/suggestions.ts",
     "./schema/workspaces": "./src/schema/workspaces.ts"
   },
   "scripts": {
