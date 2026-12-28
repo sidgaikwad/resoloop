@@ -1,27 +1,29 @@
 # What is new since the last tour
 
-One thing: the database can remember views, likes and comments now, and it keeps every count. It takes about
-5 minutes to see it.
+One thing: the database can remember what the app suggested, which posts that was based on, and what you said
+to it. It takes about 5 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                                            | Answer                                               |
-| --------------------------------------------------- | ---------------------------------------------------- |
-| What is new?                                        | One table, `metric_snapshots`                        |
-| Yesterday 100 views, today 400. Which one is saved? | Both, each in a row of its own                       |
-| Can a count be changed later?                       | No. Postgres refuses it                              |
-| What does that give us?                             | We can compare two posts at the same age             |
-| Are these real numbers?                             | Not yet. We ask the platforms in part 10 of the plan |
+| Question                                           | Answer                                                |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| What is new?                                       | Two tables, `suggestions` and `suggestion_evidence`   |
+| "Your launch posts do better." Who says so?        | The rows next to it: post 1 and post 90               |
+| Can a suggestion be based on nothing?              | No. Postgres refuses it                               |
+| Ana says no. What do we keep?                      | The no, and her reason: "No time this week."          |
+| Ana says yes. How do we know later if it was good? | Her post knows the suggestion, and we count its views |
+| Are these real suggestions?                        | Not yet. The app makes them in part 13 of the plan    |
 
-**Added:** [decision 18](decisions/0018-a-count-is-never-changed.md), 4,095 pretend counts, a factory for
-tests, and ten tests.
+**Added:** [decision 19](decisions/0019-no-evidence-no-suggestion.md), three pretend suggestions, a factory for
+tests, and 18 tests.
 
-**Changed:** run `pnpm db:migrate` and `pnpm db:seed` once. Your data stays as it is.
+**Changed:** `posts` has one more column, `suggestion_id`. Run `pnpm db:migrate` and `pnpm db:seed` once. Your
+data stays as it is.
 
 **Not changed:** the API and its addresses.
 
 ## See it
 
-Do [stop 23 of the tour](tour.md#stop-23-which-post-was-better).
+Do [stop 24 of the tour](tour.md#stop-24-what-is-this-suggestion-based-on).
