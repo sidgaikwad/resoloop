@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@resoloop/eslint-config": "workspace:*",
+    "@resoloop/test-kit": "workspace:*",
     "@resoloop/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
