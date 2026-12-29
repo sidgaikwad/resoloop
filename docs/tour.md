@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty-six stops through what is built today. At each stop you guess, run one command, and see
+Twenty-seven stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1638,7 +1638,7 @@ pnpm --filter @resoloop/analytics test
 <details>
 <summary>What you should see</summary>
 
-Near the end: `Tests  14 passed (14)`. One of them is called "a missed look makes one longer step, and loses
+Near the end, the line with `Tests` says that all of them passed. One of them is called "a missed look makes one longer step, and loses
 nothing".
 
 </details>
@@ -1707,7 +1707,7 @@ pnpm --filter @resoloop/analytics test
 <details>
 <summary>What you should see</summary>
 
-Near the end: `Tests  14 passed (14)`. One of them is called "a look without a number does not make the views
+Near the end, the line with `Tests` says that all of them passed. One of them is called "a look without a number does not make the views
 go away and come back".
 
 </details>
@@ -1723,6 +1723,80 @@ An empty value in a database is called **null**. It does not mean 0. It means "w
 - [`packages/analytics/src/domain/growth.ts`](../packages/analytics/src/domain/growth.ts): it skips the empty
   ones, because JavaScript would count them as 0.
 - [Decision 21](decisions/0021-empty-is-not-zero.md): why we save an empty row, and not simply no row.
+
+## Stop 27. YouTube corrects a day
+
+YouTube needs two or three days to count a day, and it can correct it later. On 4 October it said "1 October had
+650 views". On 6 October it said 699.
+
+**Guess first.** We saved the 650 already. Do we change it to 699, or add a second row?
+
+**Run it.** First add the new table, and a pretend video with a corrected day. Running these again changes
+nothing.
+
+```bash
+pnpm db:migrate
+```
+
+```bash
+pnpm db:seed
+```
+
+Look at everything YouTube said about this video:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "select to_char(platform_day, 'DD Mon') as day, value as views, to_char(measured_at, 'DD Mon') as we_asked, case when measured_at = max(measured_at) over (partition by platform_day) then 'counts' else 'old' end as answer from metric_day_reports r join post_variants v on v.id = r.post_variant_id where platform_post_id = 'pretend-video' order by measured_at"
+```
+
+<details>
+<summary>What you should see</summary>
+
+Your dates can be others, and the numbers are the same:
+
+```
+  day   | views | we_asked | answer
+--------+-------+----------+--------
+ 30 Sep |  1166 | 03 Oct   | counts
+ 01 Oct |   650 | 04 Oct   | old
+ 02 Oct |   420 | 05 Oct   | counts
+ 01 Oct |   699 | 06 Oct   | counts
+(4 rows)
+```
+
+Two rows about 1 October. The 699 counts, and the 650 still says what we knew on 4 October. Together they
+would be 1,349, and that is wrong: they are about the same people.
+
+</details>
+
+Now try to change the 650:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "update metric_day_reports set value = 699 where value = 650"
+```
+
+<details>
+<summary>What you should see</summary>
+
+```
+ERROR:  A count is never changed. Add a new row instead.
+CONTEXT:  PL/pgSQL function refuse_to_change_a_count() line 3 at RAISE
+```
+
+</details>
+
+Numbers that come in after we already used the old ones are called **late data**. Getting a day again, to
+replace what we heard before, is a **backfill**.
+
+**Where it is written.**
+
+- [`packages/db/src/schema/metric-day-reports.ts`](../packages/db/src/schema/metric-day-reports.ts): the table,
+  and why it is not the one with the totals.
+- [`packages/analytics/src/domain/days.ts`](../packages/analytics/src/domain/days.ts): the newest answer
+  counts, and what "newest" means.
+- [`packages/analytics/src/domain/days.test.ts`](../packages/analytics/src/domain/days.test.ts): an old answer
+  that comes in last does not win.
+- [Decision 22](decisions/0022-a-corrected-day-gets-a-second-row.md): what we would lose by changing the
+  number.
 
 ## When you are done
 
