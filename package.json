@@ -34,6 +34,15 @@
     "turbo": "^2.11.17",
     "typescript": "catalog:"
   },
+  "knip": {
+    "workspaces": {
+      ".": {
+        "entry": [
+          ".claude/skills/*/*.mjs"
+        ]
+      }
+    }
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
