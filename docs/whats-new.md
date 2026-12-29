@@ -1,25 +1,28 @@
 # What is new since the last tour
 
-One thing: the app can work out how many views are new since the last look, also when a look was missed. It
-takes about 3 minutes to see it.
+One thing: when a platform gives no number, the app saves "we do not know", and not 0. It takes about 3
+minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                                     | Answer                                                         |
-| -------------------------------------------- | -------------------------------------------------------------- |
-| What is new?                                 | A folder, `packages/analytics`, for everything about numbers   |
-| What does a platform tell us?                | Only the total so far: "3,809 views"                           |
-| How do we know what is new?                  | This total minus the one before                                |
-| Our program was off for a day. What is lost? | No views. Only how many came on which of the two days          |
-| Can "new" be below zero?                     | Yes. A platform takes fake views away, or a like is taken back |
-| Can a customer see the numbers of another?   | No, not even when they know the id of the post                 |
+| Question                                     | Answer                                                        |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| What is new?                                 | A count in `metric_snapshots` may be empty                    |
+| When is it empty?                            | Instagram answered, but without a number                      |
+| What would a 0 do?                           | All views go away that day, and come back as new ones         |
+| Can a post still have 0 views?               | Yes. A real 0 stays a 0                                       |
+| Why not leave the row out?                   | Then we cannot say if we did not ask, or if there was nothing |
+| Does the app ask Instagram for real numbers? | Not yet. That is part 10 of the plan                          |
 
-**Added:** [decision 20](decisions/0020-new-views-are-worked-out.md), and 10 tests.
+**Added:** [decision 21](decisions/0021-empty-is-not-zero.md), and 6 tests.
 
-**Not changed:** the tables, your data, the API and its addresses. There is nothing to migrate.
+**Changed:** the value in `metric_snapshots` may be empty. Run `pnpm db:migrate` once. Your data stays as it
+is.
+
+**Not changed:** the API and its addresses.
 
 ## See it
 
-Do [stop 25 of the tour](tour.md#stop-25-what-if-we-missed-a-day).
+Do [stop 26 of the tour](tour.md#stop-26-instagram-gave-no-number-is-that-0).
