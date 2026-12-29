@@ -37,4 +37,5 @@ Proof: `import-job.txt` in the evidence folder.
 - The API looks for work every 5 seconds. A shorter wait after `cancel` proves nothing.
 - If a computer ever makes all 1,000 before we can stop it, "Stop works" fails. That is not a bug
   in the app. Say so in your report.
-- This does not stop the API in the middle of a job. `pnpm lab:crash` is about that.
+- This does not stop the API in the middle of a job, so it does not prove that a job goes on after a
+  restart.
