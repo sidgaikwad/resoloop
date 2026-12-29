@@ -32,7 +32,10 @@ export const metricSnapshots = pgTable(
 
     // The total so far, and not what is new. A bigint, because an integer ends at 2.1 billion,
     // and there are videos with more views.
-    value: bigint("value", { mode: "number" }).notNull(),
+    //
+    // Empty (null) when the platform answered, but without a number. We never write 0 for that: 0 says
+    // "nobody saw it", and empty says "we do not know". A new post can really have 0 views.
+    value: bigint("value", { mode: "number" }),
 
     // When we asked.
     measuredAt: timestamp("measured_at", { withTimezone: true }).notNull(),
