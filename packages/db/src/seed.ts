@@ -14,6 +14,7 @@ import { connectToDatabase, type Database } from "./client.ts";
 import { ONE_DAY, pretendPosts } from "./pretend.ts";
 import { mediaAssets } from "./schema/media-assets.ts";
 import { memberships } from "./schema/memberships.ts";
+import { metricDayReports } from "./schema/metric-day-reports.ts";
 import { metricSnapshots } from "./schema/metric-snapshots.ts";
 import { people } from "./schema/people.ts";
 import { postVariants } from "./schema/post-variants.ts";
@@ -37,6 +38,9 @@ const PICTURE = "01900000-0000-7000-8000-000000000032" as MediaAssetId;
 const BROKEN = "01900000-0000-7000-8000-000000000033" as MediaAssetId;
 const LAUNCH = "01900000-0000-7000-8000-000000009000" as PostId;
 const AFTER_LAUNCH = "01900000-0000-7000-8000-000000009001" as PostId;
+const OLD_VIDEO = "01900000-0000-7000-8000-000000009002" as PostId;
+const OLD_VIDEO_ON_YOUTUBE =
+  "01900000-0000-7000-8000-000000009012" as PostVariantId;
 const SAID_YES = "01900000-0000-7000-8000-000000000041" as SuggestionId;
 const SAID_NO = "01900000-0000-7000-8000-000000000042" as SuggestionId;
 const NOT_ANSWERED = "01900000-0000-7000-8000-000000000043" as SuggestionId;
@@ -212,6 +216,53 @@ export async function seedDatabase(db: Database, today: Date) {
           };
         }),
       ),
+    )
+    .onConflictDoNothing();
+
+  // A video on YouTube, from the same day as the first post. Here we get no totals. YouTube tells us what each
+  // day brought, three days later. The third day was too low at first, and was corrected after two more days.
+  const day = (number: number) =>
+    new Date(lastDay.getTime() + (number - 90) * ONE_DAY);
+  await db
+    .insert(posts)
+    .values({
+      id: OLD_VIDEO,
+      workspaceId: DEMO_STUDIO,
+      idea: "Pretend video",
+      createdAt: day(0),
+    })
+    .onConflictDoNothing();
+  await db
+    .insert(postVariants)
+    .values({
+      id: OLD_VIDEO_ON_YOUTUBE,
+      workspaceId: DEMO_STUDIO,
+      postId: OLD_VIDEO,
+      socialAccountId: YOUTUBE,
+      title: "Pretend video",
+      caption: "Pretend video",
+      status: "posted",
+      platformPostId: "pretend-video",
+      postedAt: day(0),
+      createdAt: day(0),
+    })
+    .onConflictDoNothing();
+  await db
+    .insert(metricDayReports)
+    .values(
+      [
+        { about: 2, value: 1166, asked: 5 },
+        { about: 3, value: 650, asked: 6 },
+        { about: 4, value: 420, asked: 7 },
+        { about: 3, value: 699, asked: 8 },
+      ].map(({ about, value, asked }) => ({
+        workspaceId: DEMO_STUDIO,
+        postVariantId: OLD_VIDEO_ON_YOUTUBE,
+        metric: "views" as const,
+        platformDay: day(about).toISOString().slice(0, 10),
+        value,
+        measuredAt: day(asked),
+      })),
     )
     .onConflictDoNothing();
 
