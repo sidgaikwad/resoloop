@@ -184,3 +184,10 @@ _Not answered yet._
 Instagram answers without a number. Why do we save an empty row, and not a 0? And why not simply no row?
 
 _Not answered yet._
+
+## A corrected day: `packages/analytics/src/domain/days.ts`
+
+YouTube said 650, and two days later 699. Why do we keep the 650? And what goes wrong when somebody adds up all
+the rows?
+
+_Not answered yet._
