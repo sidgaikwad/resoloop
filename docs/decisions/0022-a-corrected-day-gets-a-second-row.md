@@ -20,8 +20,9 @@ counts, and `packages/analytics` picks it. Postgres refuses to change the first 
 We read this in their documents. We have not seen it with a real account yet.
 
 **Why not change the number?** YouTube's own page suggests that, and it can work. We tried it with the 4,095
-days of the pretend posts. 47 of them were 7% too low at first, and corrected later. For 4 of those, a job got
-stuck and saved its old answer last:
+days of the pretend posts. We made 47 of them 7% too low on purpose, and corrected them two days later. For 4
+of those, we acted as if a job got stuck and saved its old answer last. So this shows what goes wrong when a
+day is corrected, and not how often YouTube does that. We do not know that yet:
 
 | How we save a correction          | Wrong days | All views together | Corrected days where we can say what we knew before |
 | --------------------------------- | ---------- | ------------------ | --------------------------------------------------- |
