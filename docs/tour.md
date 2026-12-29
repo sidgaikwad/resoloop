@@ -1,6 +1,6 @@
 # The tour: see that it is really there
 
-Twenty-five stops through what is built today. At each stop you guess, run one command, and see
+Twenty-six stops through what is built today. At each stop you guess, run one command, and see
 where it is written. It takes about an hour.
 
 Guess before you run. A wrong guess teaches more than a right answer that you only read.
@@ -1638,7 +1638,7 @@ pnpm --filter @resoloop/analytics test
 <details>
 <summary>What you should see</summary>
 
-Near the end: `Tests  10 passed (10)`. One of them is called "a missed look makes one longer step, and loses
+Near the end: `Tests  14 passed (14)`. One of them is called "a missed look makes one longer step, and loses
 nothing".
 
 </details>
@@ -1655,6 +1655,74 @@ A number that says how many there are so far, and not how many are new, is a **c
 - [`packages/analytics/src/index.test.ts`](../packages/analytics/src/index.test.ts): a missed look, and a
   stranger who knows the id of the post.
 - [Decision 20](decisions/0020-new-views-are-worked-out.md): what we would lose with only the new views.
+
+## Stop 26. Instagram gave no number. Is that 0?
+
+Sometimes we ask Instagram for the views, and the answer has no number in it. We save that look with an empty
+value, and never with a 0.
+
+**Guess first.** Post 1 had 4,229 views on one day. On the next day there was no number, and somebody saved 0.
+On the day after, the total is 4,632. How many new views does the app show for that last day?
+
+**Run it.** First let your own database take an empty count too. Your counts stay as they are:
+
+```bash
+pnpm db:migrate
+```
+
+Now both ways, one below the other. This only reads. It acts as if the number of the middle day was missing:
+
+```bash
+docker compose -f infra/compose.yaml exec postgres psql -U resoloop -d resoloop -c "with looks as (select measured_at, value, row_number() over (order by measured_at) as look from metric_snapshots join post_variants v on v.id = post_variant_id where platform_post_id = 'pretend-1' and metric = 'views'), saved as (select '0' as we_saved, measured_at, case look when 5 then 0 else value end as total from looks where look in (4, 5, 6) union all select 'empty', measured_at, case look when 5 then null else value end from looks where look in (4, 5, 6)) select we_saved, to_char(measured_at, 'DD Mon') as we_looked, total, total - lag(total) over (partition by we_saved, total is null order by measured_at) as new from saved order by we_saved, measured_at"
+```
+
+<details>
+<summary>What you should see</summary>
+
+Your dates can be others, and the numbers are the same:
+
+```
+ we_saved | we_looked | total |  new
+----------+-----------+-------+-------
+ 0        | 02 Oct    |  4229 |
+ 0        | 03 Oct    |     0 | -4229
+ 0        | 04 Oct    |  4632 |  4632
+ empty    | 02 Oct    |  4229 |
+ empty    | 03 Oct    |       |
+ empty    | 04 Oct    |  4632 |   403
+(6 rows)
+```
+
+With the 0, every view goes away on one day and comes back on the next. Without it, 403 views came in two
+days, and that is true.
+
+</details>
+
+The app does the same in TypeScript, and its tests save a real empty count:
+
+```bash
+pnpm --filter @resoloop/analytics test
+```
+
+<details>
+<summary>What you should see</summary>
+
+Near the end: `Tests  14 passed (14)`. One of them is called "a look without a number does not make the views
+go away and come back".
+
+</details>
+
+An empty value in a database is called **null**. It does not mean 0. It means "we do not know".
+
+**Where it is written.**
+
+- [`packages/db/migrations/0010_let_a_count_be_empty.sql`](../packages/db/migrations/0010_let_a_count_be_empty.sql):
+  one line that lets the value be empty.
+- [`packages/db/src/schema/metric-snapshots.ts`](../packages/db/src/schema/metric-snapshots.ts): what 0 says,
+  and what empty says.
+- [`packages/analytics/src/domain/growth.ts`](../packages/analytics/src/domain/growth.ts): it skips the empty
+  ones, because JavaScript would count them as 0.
+- [Decision 21](decisions/0021-empty-is-not-zero.md): why we save an empty row, and not simply no row.
 
 ## When you are done
 
