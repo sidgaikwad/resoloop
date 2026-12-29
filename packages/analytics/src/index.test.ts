@@ -1,5 +1,6 @@
 import { createTestDatabase } from "@resoloop/test-kit/database";
 import {
+  makeMetricDayReport,
   makeMetricSnapshot,
   makeWorkspace,
 } from "@resoloop/test-kit/factories";
@@ -86,4 +87,59 @@ test("another workspace sees nothing, even when it knows the post", async () => 
   const { id: workspaceId } = await makeWorkspace(db, { name: "Other" });
 
   expect(await analyticsOn(db).growth({ ...post, workspaceId })).toEqual([]);
+});
+
+// YouTube said on 30 December that the 27th had 650 views, and corrected it on 1 January. The correction
+// is saved first, as when the job with the old answer got stuck.
+async function correctedDay() {
+  const { db } = testDatabase;
+  const { workspaceId, postVariantId } = await makeMetricDayReport(db, {
+    platformDay: "2026-12-27",
+    value: 699,
+    measuredAt: day(32),
+  });
+  await makeMetricDayReport(db, {
+    workspaceId,
+    postVariantId,
+    platformDay: "2026-12-27",
+    value: 650,
+    measuredAt: day(30),
+  });
+  return { workspaceId, postVariantId, metric: "views" as const };
+}
+
+test("a corrected day has the newest number, also when the old one was saved last", async () => {
+  const post = await correctedDay();
+
+  expect(await analyticsOn(testDatabase.db).days(post)).toEqual([
+    { day: "2026-12-27", added: 699, measuredAt: day(32) },
+  ]);
+});
+
+test("the days of likes and of other posts stay out", async () => {
+  const { db } = testDatabase;
+  const { workspaceId, postVariantId, metric } = await correctedDay();
+  await makeMetricDayReport(db, { workspaceId, platformDay: "2026-12-28" });
+  await makeMetricDayReport(db, {
+    workspaceId,
+    postVariantId,
+    metric: "likes",
+    platformDay: "2026-12-29",
+  });
+
+  const days = await analyticsOn(db).days({
+    workspaceId,
+    postVariantId,
+    metric,
+  });
+
+  expect(days.map(({ day }) => day)).toEqual(["2026-12-27"]);
+});
+
+test("another workspace sees no days, even when it knows the post", async () => {
+  const { db } = testDatabase;
+  const post = await correctedDay();
+  const { id: workspaceId } = await makeWorkspace(db, { name: "Other" });
+
+  expect(await analyticsOn(db).days({ ...post, workspaceId })).toEqual([]);
 });
