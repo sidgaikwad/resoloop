@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { PostVariantId } from "@resoloop/core/ids";
+import type { PostVariantId, WorkspaceId } from "@resoloop/core/ids";
 import type { Database } from "@resoloop/db/client";
 import { mediaAssets } from "@resoloop/db/schema/media-assets";
 import { memberships } from "@resoloop/db/schema/memberships";
+import { metricDayReports } from "@resoloop/db/schema/metric-day-reports";
 import { metricSnapshots } from "@resoloop/db/schema/metric-snapshots";
 import { people } from "@resoloop/db/schema/people";
 import { postVariants } from "@resoloop/db/schema/post-variants";
@@ -160,6 +161,16 @@ export async function makePostVariant(
   return variant;
 }
 
+// A variant that is posted already, so there is something to count.
+async function makePostedVariant(db: Database, workspaceId: WorkspaceId) {
+  return makePostVariant(db, {
+    workspaceId,
+    status: "posted",
+    platformPostId: `test/${randomUUID()}`,
+    postedAt: new Date("2026-12-26T18:00:00Z"),
+  });
+}
+
 // 100 views, counted one day after posting. It makes a variant that is posted already. When you pass
 // one yourself, pass its workspace too.
 export async function makeMetricSnapshot(
@@ -168,15 +179,7 @@ export async function makeMetricSnapshot(
 ) {
   const workspaceId = values.workspaceId ?? (await makeWorkspace(db)).id;
   const postVariantId =
-    values.postVariantId ??
-    (
-      await makePostVariant(db, {
-        workspaceId,
-        status: "posted",
-        platformPostId: `test/${randomUUID()}`,
-        postedAt: new Date("2026-12-26T18:00:00Z"),
-      })
-    ).id;
+    values.postVariantId ?? (await makePostedVariant(db, workspaceId)).id;
   const [snapshot] = await db
     .insert(metricSnapshots)
     .values({
@@ -192,6 +195,31 @@ export async function makeMetricSnapshot(
 
   if (!snapshot) throw new Error("The database did not return the new count.");
   return snapshot;
+}
+
+// "27 December had 100 views", and the platform said so three days later. When you pass a variant, pass
+// its workspace too.
+export async function makeMetricDayReport(
+  db: Database,
+  values: Partial<typeof metricDayReports.$inferInsert> = {},
+) {
+  const workspaceId = values.workspaceId ?? (await makeWorkspace(db)).id;
+  const [report] = await db
+    .insert(metricDayReports)
+    .values({
+      workspaceId,
+      postVariantId:
+        values.postVariantId ?? (await makePostedVariant(db, workspaceId)).id,
+      metric: "views",
+      platformDay: "2026-12-27",
+      value: 100,
+      measuredAt: new Date("2026-12-30T18:00:00Z"),
+      ...values,
+    })
+    .returning();
+
+  if (!report) throw new Error("The database did not return the new report.");
+  return report;
 }
 
 // Nobody answered it yet. It is based on one post with 100 views, which it makes too. Pass other posts
