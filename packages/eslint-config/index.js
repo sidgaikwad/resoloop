@@ -17,7 +17,12 @@ const MAY_USE = {
   // One folder for each topic. A topic may open the connection and touch
   // its own tables, and nobody else's.
   workspaces: ["core", "validators", "db/client", "db/schema/workspaces"],
-  analytics: ["core", "db/client", "db/schema/metric-snapshots"],
+  analytics: [
+    "core",
+    "db/client",
+    "db/schema/metric-day-reports",
+    "db/schema/metric-snapshots",
+  ],
   // The API may open the connection, but it touches no table.
   // It asks the folder of that topic instead.
   api: [
