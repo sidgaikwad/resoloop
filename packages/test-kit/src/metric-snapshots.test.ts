@@ -91,6 +91,40 @@ test("a video may have more views than an integer can hold", async () => {
   expect(value).toBe(3_000_000_000);
 });
 
+test("no number stays empty, and a real 0 stays 0", async () => {
+  const { db } = testDatabase;
+  const { workspaceId, postVariantId } = await makeMetricSnapshot(db, {
+    value: 0,
+  });
+  await makeMetricSnapshot(db, {
+    workspaceId,
+    postVariantId,
+    value: null,
+    measuredAt: TUESDAY,
+  });
+
+  const counts = await db
+    .select({ value: metricSnapshots.value })
+    .from(metricSnapshots)
+    .where(eq(metricSnapshots.postVariantId, postVariantId))
+    .orderBy(metricSnapshots.measuredAt);
+  expect(counts).toEqual([{ value: 0 }, { value: null }]);
+});
+
+test("an empty count cannot be filled in later", async () => {
+  const { db } = testDatabase;
+  const { postVariantId } = await makeMetricSnapshot(db, { value: null });
+
+  await expect(
+    db
+      .update(metricSnapshots)
+      .set({ value: 4481 })
+      .where(eq(metricSnapshots.postVariantId, postVariantId)),
+  ).rejects.toMatchObject({
+    cause: { constraint: "metric_snapshots_only_add" },
+  });
+});
+
 test("a count cannot belong to a post of another workspace", async () => {
   const { db } = testDatabase;
   const { id: postVariantId } = await makePostVariant(db);
