@@ -1,28 +1,28 @@
 # What is new since the last tour
 
-One thing: when a platform gives no number, the app saves "we do not know", and not 0. It takes about 3
-minutes to see it.
+One thing: when a platform corrects a day, the app uses the new number and still knows the old one. It takes
+about 4 minutes to see it.
 
 This page is written again after each round of building. [The tour](tour.md) keeps every stop.
 
 ## In one minute
 
-| Question                                     | Answer                                                        |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| What is new?                                 | A count in `metric_snapshots` may be empty                    |
-| When is it empty?                            | Instagram answered, but without a number                      |
-| What would a 0 do?                           | All views go away that day, and come back as new ones         |
-| Can a post still have 0 views?               | Yes. A real 0 stays a 0                                       |
-| Why not leave the row out?                   | Then we cannot say if we did not ask, or if there was nothing |
-| Does the app ask Instagram for real numbers? | Not yet. That is part 10 of the plan                          |
+| Question                                   | Answer                                                       |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| What is new?                               | A table, `metric_day_reports`: what a platform says of a day |
+| YouTube said 650, and later 699. What now? | Two rows, and the newest one counts                          |
+| Why keep the 650?                          | It is what we knew when we said something to Ana             |
+| An old answer is saved after the new one?  | It does not win. We go by when we asked                      |
+| Does the app wait before it judges a day?  | Not yet. That comes with the results screen, part 10.3       |
+| Does the app ask YouTube for real numbers? | Not yet. That is part 10.1 of the plan                       |
 
-**Added:** [decision 21](decisions/0021-empty-is-not-zero.md), and 6 tests.
+**Added:** [decision 22](decisions/0022-a-corrected-day-gets-a-second-row.md), a pretend video on YouTube, a
+factory for tests, and 16 tests.
 
-**Changed:** the value in `metric_snapshots` may be empty. Run `pnpm db:migrate` once. Your data stays as it
-is.
+**Changed:** run `pnpm db:migrate` and `pnpm db:seed` once. Your data stays as it is.
 
 **Not changed:** the API and its addresses.
 
 ## See it
 
-Do [stop 26 of the tour](tour.md#stop-26-instagram-gave-no-number-is-that-0).
+Do [stop 27 of the tour](tour.md#stop-27-youtube-corrects-a-day).
