@@ -12,8 +12,9 @@ afterAll(() => testDatabase.close());
 
 const day = (number: number) => new Date(Date.UTC(2026, 11, number, 18));
 
-// A post that we looked at on these days: { day: total }. Saved in the order given.
-async function postWith(...looks: [day: number, total: number][]) {
+// A post that we looked at on these days, saved in the order given. The total is null when the platform
+// gave no number.
+async function postWith(...looks: [day: number, total: number | null][]) {
   const { db } = testDatabase;
   const [[firstDay, value] = [1, 0], ...others] = looks;
   const { workspaceId, postVariantId } = await makeMetricSnapshot(db, {
@@ -37,6 +38,14 @@ test("says what came between two looks, also when one was missed", async () => {
   expect(await analyticsOn(testDatabase.db).growth(post)).toEqual([
     { from: day(1), to: day(2), added: 1166 },
     { from: day(2), to: day(4), added: 1119 },
+  ]);
+});
+
+test("a look without a number does not make the views go away and come back", async () => {
+  const post = await postWith([1, 4229], [2, null], [3, 4632]);
+
+  expect(await analyticsOn(testDatabase.db).growth(post)).toEqual([
+    { from: day(1), to: day(3), added: 403 },
   ]);
 });
 
