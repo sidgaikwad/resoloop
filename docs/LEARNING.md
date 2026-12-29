@@ -178,3 +178,9 @@ _Not answered yet._
 Nobody looked at a post for one day. Why do we still know all of its views, and what do we not know anymore?
 
 _Not answered yet._
+
+## No number: `packages/db/src/schema/metric-snapshots.ts`
+
+Instagram answers without a number. Why do we save an empty row, and not a 0? And why not simply no row?
+
+_Not answered yet._
