@@ -24,7 +24,8 @@ And not every platform tells us later what the number was last Monday.
   By then it is already afternoon in India.
 
 A platform may correct a day later on. Then there is a second row with the same `platform_day` and a newer
-`measured_at`, and the newest one counts.
+`measured_at`, and the newest one counts. What a platform says about one single day has a table of its own
+since [decision 22](0022-a-corrected-day-gets-a-second-row.md).
 
 **The same count twice is refused.** The variant, the name of the number and the moment are the key
 together. So a job that runs twice for the same moment does not add its counts twice.
