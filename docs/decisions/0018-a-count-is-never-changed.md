@@ -47,4 +47,5 @@ One idea a day on three platforms, with three numbers each, counted once a day f
 300,000 rows a year. That is 46 MB for each customer.
 
 **Look again when:** the counts fill half of the database. Then we count old posts less often, or keep only
-one count a week for them.
+one count a week for them. Why we do not cut the table into months:
+[decision 23](0023-one-table-for-all-months.md).
