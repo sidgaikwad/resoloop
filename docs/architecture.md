@@ -39,6 +39,7 @@ erDiagram
   workspaces ||--o{ media_assets : "uploaded"
   workspaces ||--o{ memberships : "has"
   people ||--o{ memberships : "is in"
+  post_variants ||--o{ metric_day_reports : "is reported in"
   post_variants ||--o{ metric_snapshots : "is counted in"
   posts ||--o{ post_variants : "goes out as"
   social_accounts ||--o{ post_variants : "shows"
@@ -83,6 +84,14 @@ erDiagram
     uuid person_id PK, FK
     text role
     timestamptz created_at
+  }
+  metric_day_reports {
+    uuid workspace_id FK
+    uuid post_variant_id PK, FK
+    text metric PK
+    date platform_day PK
+    bigint value
+    timestamptz measured_at PK
   }
   metric_snapshots {
     uuid workspace_id FK
@@ -177,7 +186,7 @@ How to read it:
 | `packages/idempotency`       | Remembers what was already done, so a repeat is not done twice                         | `core`, and its own table in `db`                                                              |
 | `packages/jobs`              | Writes long work down, and does it one step at a time                                  | `core`, and its own table in `db`                                                              |
 | `packages/workspaces`        | Everything about workspaces. The API reaches their table only through it               | `core`, and its own table in `db`                                                              |
-| `packages/analytics`         | Everything about numbers, such as what is new since the last look. Nothing uses it yet | `core`, and the table with the counts in `db`                                                  |
+| `packages/analytics`         | Everything about numbers, such as what is new since the last look. Nothing uses it yet | `core`, and the two tables with numbers in `db`                                                |
 | `packages/api-client`        | The website's way to call the API, made from the API's description of itself           | nothing                                                                                        |
 | `packages/labs`              | Small programs to see something for yourself. No part of the product                   | nothing                                                                                        |
 | `packages/eslint-config`     | The code rules, including this last column                                             |                                                                                                |
